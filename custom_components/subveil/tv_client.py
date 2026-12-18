@@ -65,4 +65,7 @@ class TvClient:
         return await self._request("POST", "/enabled", json={"enabled": enabled})
 
     async def set_text_size(self, px: float) -> dict[str, Any]:
-        return await self._request("POST", "/style", json={"text_size_px": px})
+        return await self.set_style({"text_size_px": px})
+
+    async def set_style(self, style: dict[str, Any]) -> dict[str, Any]:
+        return await self._request("POST", "/style", json=style)

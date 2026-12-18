@@ -2,77 +2,1475 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Subveil</title>
 <style>
-body{font-family:-apple-system,"Segoe UI",sans-serif;max-width:560px;margin:40px auto;padding:0 16px;color:#222}
-h2{color:#4b2bd6}
-button{margin:4px 4px 4px 0;padding:6px 12px}
-pre{background:#f4f4f4;padding:12px;white-space:pre-wrap}
+:root{--accent:#5b34e6;--accent-soft:#ece8fd;--bg:#f5f4fa;--card:#fff;--muted:#68657d;--border:#e5e2f0;--ok:#15803d;--warn:#b45309;--danger:#b91c1c}
+*{box-sizing:border-box}
+body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:#1d1b29;-webkit-font-smoothing:antialiased}
+header{background:linear-gradient(125deg,#241294,#6e28ea);color:#fff;padding:18px 16px}
+.head-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;max-width:740px;margin:0 auto}
+header h1{margin:0;font-size:22px;letter-spacing:-.2px}
+header p{margin:6px auto 0;opacity:.88;font-size:13px;max-width:740px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff}
+.pill.ok{background:rgba(34,197,94,.28)}
+main{max-width:740px;margin:0 auto;padding:14px}
+section{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(24,18,64,.06);border:1px solid var(--border)}
+h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+h3{font-size:13px;margin:12px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.spread{justify-content:space-between}
+input[type=text],input[type=password],input[type=number],select{padding:8px 10px;border:1px solid #d4d0e3;border-radius:8px;font-size:15px;background:#fff;color:#1d1b29}
+input.grow,select.grow{flex:1;min-width:150px}
+input[type=range]{flex:1;min-width:120px;accent-color:var(--accent);height:24px}
+input[type=color]{width:38px;height:34px;border:1px solid #d4d0e3;border-radius:8px;padding:2px;background:#fff;cursor:pointer}
+button{padding:8px 13px;border:0;border-radius:8px;background:var(--accent-soft);color:#2a17a6;font-size:14px;font-weight:500;cursor:pointer;touch-action:manipulation}
+button.primary{background:var(--accent);color:#fff}
+button.danger{background:#fee2e2;color:var(--danger)}
+button.small{padding:5px 10px;font-size:13px}
+button:disabled{opacity:.48;cursor:not-allowed}
+.clock{font-size:40px;font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.5px;margin:4px 0}
+.muted{color:var(--muted);font-size:13px;line-height:1.45}
+.now{min-height:2.7em;padding:10px 12px;border-radius:10px;background:#181624;color:#fff;text-align:center;white-space:pre-wrap;display:flex;align-items:center;justify-content:center}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #eee}
+li .label{flex:1;font-size:14px;word-break:break-word}
+.tag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:6px;background:var(--accent-soft);color:#2a17a6;margin-right:4px}
+.swatches{display:flex;gap:6px;align-items:center}
+.swatch{width:24px;height:24px;border-radius:50%;border:2px solid rgba(0,0,0,.18);padding:0;cursor:pointer}
+.ctrl-grid{display:grid;grid-template-columns:110px 1fr auto;gap:8px 10px;align-items:center;margin:8px 0}
+.ctrl-grid label{font-size:13px;color:#3d3a52;font-weight:500}
+.val{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);min-width:46px;text-align:right}
+.tv-stage{position:relative;width:100%;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 40%,#2a2842,#12111d 80%);border-radius:10px;overflow:hidden;border:2px solid #2c2944;margin-bottom:12px}
+.tv-safe{position:absolute;inset:5%;border:1px dashed rgba(255,255,255,.16);border-radius:4px;pointer-events:none}
+.tv-sub{position:absolute;left:50%;text-align:center;white-space:pre-line;line-height:1.25;border-radius:6px;pointer-events:none;transition:bottom .06s linear,transform .06s linear}
+.notice-box{padding:12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;font-size:13px;line-height:1.5;margin:8px 0}
+.sync-panel{background:#faf9fe;border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:10px}
+.meter-wrap{position:relative;height:14px;background:#e6e3f2;border-radius:999px;overflow:hidden;margin:8px 0}
+.meter-bar{height:100%;width:0%;background:linear-gradient(90deg,#60a5fa,#5b34e6,#22c55e);transition:width .06s linear}
+.meter-floor{position:absolute;top:0;bottom:0;width:2px;background:#ef4444;left:0%}
+.vad-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#e5e7eb;color:#374151}
+.vad-badge.speaking{background:#dcfce7;color:#166534}
+.sync-canvas{width:100%;height:78px;border-radius:8px;background:#161424;display:block;margin:8px 0}
+.match-card{padding:10px 12px;border-radius:10px;background:#fff;border:1px solid var(--border);margin-top:8px}
+.match-card.best{border-color:var(--accent);background:#f8f6ff}
+.match-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.match-quote{font-size:13px;color:#3d3a52;margin-top:5px;font-style:italic}
+.conf{font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px;background:#e5e7eb;color:#374151}
+.conf.high{background:#dcfce7;color:#166534}
+.conf.mid{background:#fef3c7;color:#92400e}
+.divider{height:1px;background:var(--border);margin:12px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d1b29;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:99;max-width:90vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+@media (max-width:480px){
+  .ctrl-grid{grid-template-columns:88px 1fr auto;gap:6px 8px}
+  .clock{font-size:34px}
+}
 </style>
 </head>
 <body>
-<h2>Subveil</h2>
-<p><button id="power"></button></p>
-<p><input type="file" id="file" accept=".srt,.vtt,.ass,.ssa"></p>
-<p><button id="upload"></button><button id="clear"></button><button id="test"></button></p>
-<p><span id="offsetLabel"></span>
-<button data-nudge="-1000">-1s</button><button data-nudge="-100">-0.1s</button>
-<button data-nudge="100">+0.1s</button><button data-nudge="1000">+1s</button></p>
-<p><span id="sizeLabel"></span> <input id="size" type="number" min="12" max="200" style="width:5em"> <button id="apply"></button></p>
-<p id="note"></p>
-<pre id="status"></pre>
+<header>
+  <div class="head-top">
+    <h1>Subveil</h1>
+    <div class="badges" id="headerBadges"></div>
+  </div>
+  <p data-t="tagline"></p>
+</header>
+<main>
+  <!-- Playback & Master Controls -->
+  <section>
+    <h2>
+      <span data-t="playback"></span>
+      <button id="testBtn" class="small" data-t="test"></button>
+    </h2>
+    <div class="row">
+      <button class="primary" id="power"></button>
+    </div>
+    <div class="clock" id="clock">0:00:00</div>
+    <div class="row">
+      <button class="primary" id="toggle"></button>
+      <button data-seek="-10000">-10s</button><button data-seek="-1000">-1s</button>
+      <button data-seek="1000">+1s</button><button data-seek="10000">+10s</button>
+    </div>
+    <div class="row">
+      <input type="text" id="setTime" placeholder="1:02:30" style="width:9em">
+      <button id="setBtn" data-t="setTime"></button>
+    </div>
+    <p class="muted" data-t="clockHint"></p>
+    <div class="now" id="now"></div>
+    <p class="muted" id="loaded"></p>
+  </section>
+
+  <!-- Real-time Microphone Auto-Sync -->
+  <section id="autosync">
+    <h2>
+      <span data-t="autoSyncTitle"></span>
+      <span id="syncStateBadge" class="vad-badge" style="display:none"></span>
+    </h2>
+    <p class="muted" data-t="autoSyncDesc"></p>
+
+    <div id="httpsNotice" class="notice-box" style="display:none">
+      <div data-t="httpsRequired"></div>
+      <div class="row" style="margin-bottom:0">
+        <button class="primary" id="openHttpsBtn" data-t="openHttps"></button>
+      </div>
+    </div>
+
+    <div id="syncControls">
+      <div class="row">
+        <select id="syncMode" class="grow">
+          <option value="offset60" data-t="modeOffset60"></option>
+          <option value="offset300" data-t="modeOffset300"></option>
+          <option value="full" data-t="modeFull"></option>
+        </select>
+        <button class="primary" id="syncToggleBtn" data-t="startListen"></button>
+      </div>
+      <div class="row spread">
+        <label style="font-size:13px"><input type="checkbox" id="syncAutoApply" checked> <span data-t="autoApply"></span></label>
+        <div class="row" style="margin:0;gap:6px">
+          <span class="muted" data-t="sensitivity"></span>
+          <input type="range" id="syncSens" min="-6" max="6" step="1" value="0" style="width:100px;min-width:90px">
+          <span class="val" id="syncSensVal" style="min-width:34px">0 dB</span>
+        </div>
+      </div>
+
+      <div id="syncLive" class="sync-panel" style="display:none">
+        <div class="row spread" style="margin-top:0">
+          <span class="vad-badge" id="vadBadge"></span>
+          <span class="muted" id="syncStats">0.0 s</span>
+        </div>
+        <div class="meter-wrap">
+          <div class="meter-bar" id="micBar"></div>
+          <div class="meter-floor" id="micFloor"></div>
+        </div>
+        <canvas id="syncCanvas" class="sync-canvas" width="640" height="156"></canvas>
+        <div class="muted" id="syncRhythm"></div>
+        <div id="syncMatches"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Manual Timing / Offset -->
+  <section>
+    <h2 data-t="timing"></h2>
+    <div class="row">
+      <span data-t="offset"></span> <strong id="offset">0.0 s</strong>
+    </div>
+    <div class="row">
+      <button data-offset="-1000">-1s</button><button data-offset="-100">-0.1s</button>
+      <button data-offset="100">+0.1s</button><button data-offset="1000">+1s</button>
+      <button data-offset="reset" data-t="reset"></button>
+    </div>
+    <div class="row">
+      <input type="number" id="offsetSec" step="0.1" placeholder="-2.5" style="width:7em">
+      <span data-t="seconds"></span>
+      <button id="offsetSet" data-t="setOffset"></button>
+    </div>
+    <p class="muted" data-t="offsetHint"></p>
+  </section>
+
+  <!-- Position & Appearance -->
+  <section>
+    <h2>
+      <span data-t="appearance"></span>
+      <div class="row" style="margin:0;gap:6px">
+        <button id="previewStyleBtn" class="small" data-t="previewTv"></button>
+        <button id="resetStyleBtn" class="small" data-t="resetStyle"></button>
+      </div>
+    </h2>
+
+    <div class="tv-stage" id="tvStage">
+      <div class="tv-safe"></div>
+      <div class="tv-sub" id="tvPreview"></div>
+    </div>
+
+    <h3 data-t="posHeading"></h3>
+    <div class="ctrl-grid">
+      <label for="posY" data-t="vertPos"></label>
+      <input type="range" id="posY" min="0" max="90" step="1" value="6">
+      <span class="val" id="posYVal">6%</span>
+
+      <label for="posX" data-t="horizPos"></label>
+      <input type="range" id="posX" min="-40" max="40" step="1" value="0">
+      <span class="val" id="posXVal">0%</span>
+
+      <label for="maxW" data-t="maxWidth"></label>
+      <input type="range" id="maxW" min="40" max="100" step="5" value="85">
+      <span class="val" id="maxWVal">85%</span>
+    </div>
+    <div class="row">
+      <button class="small" data-y-nudge="-2" data-t="moveDown"></button>
+      <button class="small" data-y-nudge="2" data-t="moveUp"></button>
+      <button class="small" id="centerXBtn" data-t="centerX"></button>
+    </div>
+
+    <div class="divider"></div>
+    <h3 data-t="fontHeading"></h3>
+    <div class="row">
+      <select id="fontFamily" class="grow">
+        <option value="sans-serif" data-t="fontSans"></option>
+        <option value="sans-serif-medium" data-t="fontSansMed"></option>
+        <option value="sans-serif-condensed" data-t="fontSansCond"></option>
+        <option value="serif" data-t="fontSerif"></option>
+        <option value="monospace" data-t="fontMono"></option>
+        <option value="casual" data-t="fontCasual"></option>
+        <option value="custom" id="fontCustomOpt" style="display:none"></option>
+      </select>
+      <label style="font-size:13px"><input type="checkbox" id="fontBold"> <span data-t="bold"></span></label>
+      <label style="font-size:13px"><input type="checkbox" id="textShadow" checked> <span data-t="shadow"></span></label>
+    </div>
+    <div class="ctrl-grid">
+      <label for="sizeRange" data-t="size"></label>
+      <input type="range" id="sizeRange" min="16" max="120" step="1" value="40">
+      <span class="val" id="sizeVal">40 px</span>
+    </div>
+    <div class="row">
+      <input type="file" id="fontFile" accept=".ttf,.otf" style="max-width:210px;font-size:13px">
+      <button id="uploadFontBtn" class="small" data-t="uploadFont"></button>
+      <button id="clearFontBtn" class="small" style="display:none" data-t="clearFont"></button>
+    </div>
+
+    <div class="divider"></div>
+    <h3 data-t="colorHeading"></h3>
+    <div class="row">
+      <span style="font-size:13px;min-width:80px" data-t="textColor"></span>
+      <input type="color" id="textColor" value="#ffffff">
+      <div class="swatches" id="textSwatches">
+        <button class="swatch" data-tc="#FFFFFF" style="background:#FFFFFF" title="White"></button>
+        <button class="swatch" data-tc="#FFE066" style="background:#FFE066" title="Yellow"></button>
+        <button class="swatch" data-tc="#66E0FF" style="background:#66E0FF" title="Cyan"></button>
+        <button class="swatch" data-tc="#A8F0A8" style="background:#A8F0A8" title="Green"></button>
+        <button class="swatch" data-tc="#FFB3C6" style="background:#FFB3C6" title="Pink"></button>
+      </div>
+    </div>
+    <div class="ctrl-grid">
+      <label for="textOpacity" data-t="textOpacity"></label>
+      <input type="range" id="textOpacity" min="10" max="100" step="5" value="100">
+      <span class="val" id="textOpacityVal">100%</span>
+    </div>
+
+    <div class="row">
+      <span style="font-size:13px;min-width:80px" data-t="bgColor"></span>
+      <input type="color" id="bgColor" value="#000000">
+      <div class="swatches" id="bgSwatches">
+        <button class="swatch" data-bc="#000000" style="background:#000000" title="Black"></button>
+        <button class="swatch" data-bc="#1F2430" style="background:#1F2430" title="Slate"></button>
+        <button class="swatch" data-bc="#0F172A" style="background:#0F172A" title="Navy"></button>
+        <button class="swatch" data-bc="#2B1B17" style="background:#2B1B17" title="Brown"></button>
+      </div>
+    </div>
+    <div class="ctrl-grid">
+      <label for="bgOpacity" data-t="bgOpacity"></label>
+      <input type="range" id="bgOpacity" min="0" max="100" step="5" value="40">
+      <span class="val" id="bgOpacityVal">40%</span>
+    </div>
+  </section>
+
+  <!-- Find Subtitles -->
+  <section>
+    <h2 data-t="find"></h2>
+    <div class="row">
+      <input type="text" id="query" class="grow" data-ph="queryPh">
+      <input type="number" id="season" data-ph="season" style="width:6em" min="1">
+      <input type="number" id="episode" data-ph="episode" style="width:6em" min="1">
+      <button class="primary" id="searchBtn" data-t="search"></button>
+    </div>
+    <p class="muted" id="searchInfo"></p>
+    <ul id="results"></ul>
+  </section>
+
+  <!-- Upload Own Subtitle -->
+  <section>
+    <h2 data-t="upload"></h2>
+    <div class="row">
+      <input type="file" id="file" accept=".srt,.vtt,.ass,.ssa">
+      <button id="uploadBtn" data-t="uploadBtn"></button>
+      <button id="clearBtn" data-t="clear"></button>
+    </div>
+  </section>
+
+  <!-- Apple TV & Optional Home Assistant Sync -->
+  <section id="atv">
+    <h2 data-t="syncSources"></h2>
+    <p id="haStatus" class="muted"></p>
+    <div class="divider"></div>
+    <p id="atvState" class="muted"></p>
+    <div class="now" id="atvNow" style="display:none"></div>
+    <div class="row">
+      <button id="atvScan" data-t="atvScan"></button>
+      <button id="atvReload" data-t="atvReload" style="display:none"></button>
+      <button id="atvForget" data-t="atvForget" style="display:none"></button>
+    </div>
+    <ul id="atvDevices"></ul>
+    <div class="row" id="atvPinRow" style="display:none">
+      <span data-t="atvPin"></span>
+      <input type="text" id="atvPin" inputmode="numeric" maxlength="4" style="width:6em">
+      <button class="primary" id="atvPinBtn" data-t="atvPair"></button>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="atvAutoSync"> <span data-t="atvAutoSync"></span></label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="atvAutoSearch"> <span data-t="atvAutoSearch"></span></label>
+    </div>
+    <p class="muted" id="atvAuto"></p>
+    <p class="muted" data-t="atvHint"></p>
+  </section>
+
+  <!-- Settings -->
+  <section>
+    <h2 data-t="settings"></h2>
+    <div class="row">
+      <input type="password" id="apiKey" class="grow" data-ph="apiKey" autocomplete="off">
+    </div>
+    <div class="row">
+      <input type="text" id="langs" class="grow" data-ph="langs">
+      <button class="primary" id="saveBtn" data-t="save"></button>
+    </div>
+    <p class="muted" data-t="settingsHint"></p>
+  </section>
+  <p class="muted" id="version"></p>
+</main>
+<div id="toast"></div>
 <script>
 const T = {
-  en: {upload: "Upload and show", clear: "Clear", offsetLabel: "Offset:", sizeLabel: "Text size (px):",
-       apply: "Apply", note: "Playback position is synced by Home Assistant. Picking a subtitle in Home Assistant replaces one uploaded here.",
-       on: "Subtitles: ON (tap to turn off)", off: "Subtitles: OFF (tap to turn on)",
-       ok: "Loaded", fail: "Failed: ", test: "Test overlay",
-       testSent: "Look at the TV: a test message shows for 5 seconds.",
-       testNoOverlay: "The overlay is not attached. Grant the overlay permission over ADB (see README)."},
-  zh: {upload: "上传并显示", clear: "清除字幕", offsetLabel: "偏移：", sizeLabel: "字号（像素）：",
-       apply: "应用", note: "播放进度由 Home Assistant 同步；在 Home Assistant 中选择字幕会替换这里上传的字幕。",
-       on: "字幕：已开启（点击关闭）", off: "字幕：已关闭（点击开启）",
-       ok: "已加载", fail: "失败：", test: "测试悬浮窗显示",
-       testSent: "请看电视：测试文字会显示 5 秒。",
-       testNoOverlay: "悬浮窗未生效，请通过 ADB 授予悬浮窗权限（见 README）。"}
+  en: {
+    tagline: "External subtitles over any HDMI input. Works standalone or with optional Home Assistant sync.",
+    test: "Test overlay", testSent: "Look at the TV: a test message shows for 5 seconds.",
+    testNoOverlay: "The overlay is not attached. Grant the overlay permission over ADB (see README).",
+    subsOn: "Subtitles: ON (tap to turn off)", subsOff: "Subtitles: OFF (tap to turn on)",
+    playback: "Playback", play: "▶ Play", pause: "❚❚ Pause", setTime: "Set time",
+    clockHint: "Press Play when the video starts, or let Apple TV / Home Assistant / Microphone Auto-Sync drive it.",
+    autoSyncTitle: "Auto-Sync by Microphone",
+    autoSyncDesc: "Point your iPhone toward the TV during a dialogue scene. Subveil analyzes speech lengths and silence gaps in real time to match the loaded subtitle.",
+    httpsRequired: "iPhone / Safari requires HTTPS for microphone access. Tap below to open this panel over local HTTPS (accept the local certificate once under Show Details → visit this website).",
+    openHttps: "Switch to HTTPS for Microphone",
+    httpsNotReady: "HTTPS server is still initializing (takes a few seconds after TV boot). Please retry shortly.",
+    modeOffset60: "Adjust offset (±60 s around current time)",
+    modeOffset300: "Adjust offset (±5 min around current time)",
+    modeFull: "Find position (scan entire movie)",
+    startListen: "🎙 Start Listening", stopListen: "⏹ Stop",
+    autoApply: "Auto-apply when confident", sensitivity: "Sensitivity",
+    speaking: "Dialogue", silence: "Silence",
+    needSubFirst: "Load a subtitle file first before running Auto-Sync.",
+    micDenied: "Microphone permission denied or unavailable: ",
+    listeningStats: (s, segs) => s.toFixed(1) + " s · " + segs + " speech segments",
+    rhythmLabel: "Recent cadence: ",
+    analyzing: "Listening for dialogue and pauses… (keep phone facing TV for 10–25 s)",
+    applyMatch: "Apply", appliedAuto: (desc) => "Auto-synced! " + desc,
+    appliedManual: (desc) => "Applied: " + desc,
+    offsetMatch: (s) => "Offset " + (s >= 0 ? "+" : "") + s.toFixed(1) + " s",
+    posMatch: (hms) => "Position " + hms,
+    confidence: (p) => "Confidence " + p + "%",
+    trackLive: "MIC", trackSub: "SUB",
+    timing: "Timing offset", offset: "Offset:", reset: "Reset", seconds: "seconds", setOffset: "Set offset",
+    offsetHint: "Positive values show subtitles later.",
+    appearance: "Position & Appearance", previewTv: "Preview on TV", resetStyle: "Reset",
+    previewText: "Subveil Preview\nAdjust position, font, color and opacity",
+    posHeading: "Placement (kept within visible screen)",
+    vertPos: "From bottom", horizPos: "Horizontal", maxWidth: "Max width",
+    moveDown: "↓ Lower", moveUp: "↑ Higher", centerX: "Center",
+    fontHeading: "Font & Size", fontSans: "Sans-serif (Default)", fontSansMed: "Sans-serif Medium",
+    fontSansCond: "Sans-serif Condensed", fontSerif: "Serif", fontMono: "Monospace", fontCasual: "Casual",
+    customFontLabel: (n) => "Custom: " + n,
+    bold: "Bold", shadow: "Shadow", size: "Text size", uploadFont: "Upload .ttf/.otf", clearFont: "Remove font",
+    fontLoaded: "Custom font applied!",
+    colorHeading: "Colors & Opacity", textColor: "Text color", textOpacity: "Text opacity",
+    bgColor: "Background", bgOpacity: "Bg opacity",
+    find: "Find subtitles", queryPh: "Movie or series title", season: "Season", episode: "Episode",
+    search: "Search", searching: "Searching…", noResults: "No subtitles found.", use: "Use",
+    results: (n) => n + " results", loading: "Downloading…",
+    upload: "Upload subtitle file", uploadBtn: "Upload and show", clear: "Clear subtitles",
+    syncSources: "Apple TV & Home Assistant Sync",
+    haActive: "Home Assistant integration is actively syncing playback (optional).",
+    haIdle: "Optional: Home Assistant can also sync playback over HTTP :8765 using the Subveil integration.",
+    settings: "Settings", apiKey: "OpenSubtitles API key", langs: "Languages, e.g. zh-cn,en",
+    save: "Save", saved: "Saved",
+    settingsHint: "Get a free API key at opensubtitles.com → API consumers. Languages are tried in order.",
+    keySet: (h) => "API key saved (" + h + ")", loaded: (n, c) => "Loaded: " + n + " (" + c + " lines)",
+    none: "No subtitle loaded.", fail: "Failed: ", needKey: "Save an OpenSubtitles API key first.",
+    atvScan: "Find Apple TVs", atvScanning: "Searching the network…", atvNone: "No Apple TV found.",
+    atvPairBtn: "Pair", atvPin: "PIN on the Apple TV:", atvPair: "Confirm", atvForget: "Unpair", atvReload: "Reload subtitles", atvReloading: "Searching again for the current title…",
+    atvStarting: "Starting pairing…", atvPaired: "Paired",
+    atvAutoSync: "Follow the Apple TV's playback position", atvAutoSearch: "Load subtitles automatically when the title changes",
+    atvHint: "Pair an Apple TV directly here for standalone sync, or leave unpaired if using Home Assistant.",
+    atvNotPaired: "Apple TV: Not paired.",
+    atvStatus: {idle: "Not connected", connecting: "Connecting…", connected: "Connected", error: "Connection error"},
+    badgeHa: "HA Sync", badgeAtv: "Apple TV", badgeHttps: "HTTPS"
+  },
+  zh: {
+    tagline: "在任意 HDMI 输入上叠加外挂字幕，独立运行，也可选配 Home Assistant 同步播放进度。",
+    test: "测试悬浮窗", testSent: "请看电视：测试文字会显示 5 秒。",
+    testNoOverlay: "悬浮窗未生效，请通过 ADB 授予悬浮窗权限（见 README）。",
+    subsOn: "字幕：已开启（点击关闭）", subsOff: "字幕：已关闭（点击开启）",
+    playback: "播放控制", play: "▶ 开始", pause: "❚❚ 暂停", setTime: "设为此时间",
+    clockHint: "视频开始时按「开始」，或由 Apple TV / Home Assistant / 麦克风自动同步驱动。",
+    autoSyncTitle: "麦克风自动同步字幕",
+    autoSyncDesc: "在有对白的片段将 iPhone 对准电视收音，实时分析每段对话长度和停顿空隙，自动匹配字幕时间轴。",
+    httpsRequired: "iPhone / Safari 需要通过 HTTPS 访问才能调用麦克风。点击下方按钮切换到本地 HTTPS 页面（首次打开点击「显示详细信息 → 访问此网站」即可）。",
+    openHttps: "切换到 HTTPS 以使用麦克风",
+    httpsNotReady: "HTTPS 服务正在初始化（电视刚启动时需几秒钟），请稍后再试。",
+    modeOffset60: "校准偏移（当前时间前后 ±60 秒）",
+    modeOffset300: "校准偏移（当前时间前后 ±5 分钟）",
+    modeFull: "定位进度（扫描整部影片）",
+    startListen: "🎙 开始收音匹配", stopListen: "⏹ 停止收音",
+    autoApply: "高置信度时自动应用", sensitivity: "灵敏度",
+    speaking: "检测到对话", silence: "停顿/静音",
+    needSubFirst: "请先加载字幕文件再使用自动同步。",
+    micDenied: "无法访问麦克风：",
+    listeningStats: (s, segs) => "已收音 " + s.toFixed(1) + " 秒 · 检测到 " + segs + " 段对话",
+    rhythmLabel: "近期节奏：",
+    analyzing: "正在收音分析对话与空隙…（请将手机面向电视 10～25 秒）",
+    applyMatch: "应用", appliedAuto: (desc) => "已自动同步！" + desc,
+    appliedManual: (desc) => "已应用：" + desc,
+    offsetMatch: (s) => "偏移 " + (s >= 0 ? "+" : "") + s.toFixed(1) + " 秒",
+    posMatch: (hms) => "定位到 " + hms,
+    confidence: (p) => "置信度 " + p + "%",
+    trackLive: "收音", trackSub: "字幕",
+    timing: "手动时间偏移", offset: "当前偏移：", reset: "归零", seconds: "秒", setOffset: "设置偏移",
+    offsetHint: "正数表示字幕延后显示。",
+    appearance: "字幕位置与外观", previewTv: "在电视预览", resetStyle: "恢复默认",
+    previewText: "Subveil 字幕效果预览\n可实时调节位置、字体、颜色与透明度",
+    posHeading: "屏幕位置（自动限制在可视画面内）",
+    vertPos: "距底部高度", horizPos: "水平偏移", maxWidth: "最大宽度",
+    moveDown: "↓ 下移", moveUp: "↑ 上移", centerX: "水平居中",
+    fontHeading: "字体与字号", fontSans: "无衬线（默认）", fontSansMed: "无衬线中等",
+    fontSansCond: "无衬线紧凑", fontSerif: "衬线体", fontMono: "等宽字体", fontCasual: "手写/休闲体",
+    customFontLabel: (n) => "自定义字体：" + n,
+    bold: "加粗", shadow: "文字阴影", size: "字号", uploadFont: "上传 .ttf/.otf", clearFont: "移除字体",
+    fontLoaded: "自定义字体已应用！",
+    colorHeading: "颜色与透明度", textColor: "文字颜色", textOpacity: "文字不透明度",
+    bgColor: "背景颜色", bgOpacity: "背景不透明度",
+    find: "搜索字幕", queryPh: "电影或剧集名称", season: "季", episode: "集",
+    search: "搜索", searching: "正在搜索…", noResults: "没有找到字幕。", use: "使用",
+    results: (n) => "共 " + n + " 个结果", loading: "正在下载…",
+    upload: "上传字幕文件", uploadBtn: "上传并显示", clear: "清除字幕",
+    syncSources: "Apple TV 与 Home Assistant 同步",
+    haActive: "Home Assistant 集成正在同步播放进度（可选功能）。",
+    haIdle: "可选：也可通过已有的 Home Assistant 集成连接 HTTP :8765 来同步播放进度。",
+    settings: "设置", apiKey: "OpenSubtitles API Key", langs: "语言，例如 zh-cn,en",
+    save: "保存", saved: "已保存",
+    settingsHint: "在 opensubtitles.com → API consumers 免费申请 API Key。语言按顺序优先。",
+    keySet: (h) => "已保存 API Key（" + h + "）", loaded: (n, c) => "已加载：" + n + "（" + c + " 句）",
+    none: "尚未加载字幕。", fail: "失败：", needKey: "请先保存 OpenSubtitles API Key。",
+    atvScan: "查找 Apple TV", atvScanning: "正在搜索局域网…", atvNone: "没有找到 Apple TV。",
+    atvPairBtn: "配对", atvPin: "Apple TV 上显示的 PIN：", atvPair: "确认", atvForget: "取消配对", atvReload: "重新加载字幕", atvReloading: "正在为当前影片重新搜索字幕…",
+    atvStarting: "正在开始配对…", atvPaired: "配对成功",
+    atvAutoSync: "跟随 Apple TV 的播放进度", atvAutoSearch: "切换影片时自动加载字幕",
+    atvHint: "在这里配对 Apple TV 即可独立跟随播放；如果使用 Home Assistant 同步则无需配对。",
+    atvNotPaired: "Apple TV：尚未配对。",
+    atvStatus: {idle: "未连接", connecting: "正在连接…", connected: "已连接", error: "连接出错"},
+    badgeHa: "HA 同步中", badgeAtv: "Apple TV", badgeHttps: "HTTPS"
+  }
 };
+
 const t = T[navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en"];
-for (const id of ["upload", "clear", "test", "offsetLabel", "sizeLabel", "apply", "note"]) document.getElementById(id).textContent = t[id];
-
 const $ = (id) => document.getElementById(id);
-async function status() { return (await fetch("/status")).json(); }
-async function refresh() {
-  const s = await status();
-  $("status").textContent = JSON.stringify(s, null, 2);
-  if (!$("size").value) $("size").value = s.text_size_px;
-  $("power").textContent = s.enabled === false ? t.off : t.on;
-  $("power").dataset.on = s.enabled === false ? "" : "1";
-}
-async function post(path, body) { await fetch(path, {method: "POST", body: JSON.stringify(body)}); refresh(); }
+document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t[el.dataset.t]; });
+document.querySelectorAll("[data-ph]").forEach((el) => { el.placeholder = t[el.dataset.ph]; });
+$("tvPreview").textContent = t.previewText;
 
-$("upload").onclick = async () => {
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { el.style.display = "none"; }, 2800);
+}
+async function api(path, body) {
+  const opts = body === undefined ? {} : {method: "POST", body: JSON.stringify(body)};
+  const r = await fetch(path, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || data.ok === false) throw new Error(data.error || r.statusText);
+  return data;
+}
+function fmt(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return Math.floor(s / 3600) + ":" + String(Math.floor(s / 60) % 60).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+function parseTime(v) {
+  const parts = v.trim().split(":").map(Number);
+  if (!parts.length || parts.some(isNaN)) return null;
+  return parts.reduce((acc, p) => acc * 60 + p, 0) * 1000;
+}
+function hexToRgba(hex, opacityPct) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || "#000000");
+  const n = m ? parseInt(m[1], 16) : 0;
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return "rgba(" + r + "," + g + "," + b + "," + (Math.max(0, Math.min(100, opacityPct)) / 100).toFixed(2) + ")";
+}
+
+/* ==================== State & Header Badges ==================== */
+let state = {};
+let atvConnected = false;
+let styleInitialized = false;
+let localStyle = {
+  text_size_px: 40, font_family: "sans-serif", font_bold: false,
+  text_color: "#FFFFFF", text_opacity: 100, bg_color: "#000000", bg_opacity: 40,
+  text_shadow: true, vertical_pos_pct: 6, horizontal_pos_pct: 0, max_width_pct: 85,
+  custom_font_name: ""
+};
+
+function renderHeaderBadges() {
+  const parts = [];
+  if (location.protocol === "https:") parts.push('<span class="pill ok">' + t.badgeHttps + "</span>");
+  if (state.ha_active) parts.push('<span class="pill ok">' + t.badgeHa + "</span>");
+  if (atvConnected) parts.push('<span class="pill ok">' + t.badgeAtv + "</span>");
+  $("headerBadges").innerHTML = parts.join("");
+}
+
+function updateSecureContextUi() {
+  const secure = window.isSecureContext && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  $("httpsNotice").style.display = secure ? "none" : "";
+  $("syncToggleBtn").disabled = !secure;
+}
+updateSecureContextUi();
+
+$("openHttpsBtn").onclick = () => {
+  if (state.https_ready === false) {
+    toast(t.httpsNotReady);
+    return;
+  }
+  const port = state.https_port || 8766;
+  location.href = "https://" + location.hostname + ":" + port + "/#autosync";
+};
+
+/* ==================== Style & Position Controls ==================== */
+function cssFontFor(family) {
+  switch (family) {
+    case "serif": return 'Georgia,"Times New Roman",serif';
+    case "monospace": return 'ui-monospace,Menlo,Consolas,monospace';
+    case "casual": return '"Marker Felt","Comic Sans MS",cursive';
+    case "sans-serif-condensed": return '"Arial Narrow","Roboto Condensed",sans-serif';
+    default: return '-apple-system,"Segoe UI",Roboto,sans-serif';
+  }
+}
+
+function syncStyleInputs(s) {
+  localStyle = Object.assign({}, localStyle, s);
+  $("posY").value = Math.round(localStyle.vertical_pos_pct);
+  $("posYVal").textContent = Math.round(localStyle.vertical_pos_pct) + "%";
+  $("posX").value = Math.round(localStyle.horizontal_pos_pct);
+  $("posXVal").textContent = (localStyle.horizontal_pos_pct > 0 ? "+" : "") + Math.round(localStyle.horizontal_pos_pct) + "%";
+  $("maxW").value = Math.round(localStyle.max_width_pct);
+  $("maxWVal").textContent = Math.round(localStyle.max_width_pct) + "%";
+  $("sizeRange").value = Math.round(localStyle.text_size_px);
+  $("sizeVal").textContent = Math.round(localStyle.text_size_px) + " px";
+  $("fontBold").checked = !!localStyle.font_bold;
+  $("textShadow").checked = localStyle.text_shadow !== false;
+  $("textColor").value = (localStyle.text_color || "#FFFFFF").toLowerCase();
+  $("textOpacity").value = localStyle.text_opacity;
+  $("textOpacityVal").textContent = localStyle.text_opacity + "%";
+  $("bgColor").value = (localStyle.bg_color || "#000000").toLowerCase();
+  $("bgOpacity").value = localStyle.bg_opacity;
+  $("bgOpacityVal").textContent = localStyle.bg_opacity + "%";
+
+  const hasCustom = !!localStyle.custom_font_name;
+  $("fontCustomOpt").style.display = hasCustom ? "" : "none";
+  $("clearFontBtn").style.display = hasCustom ? "" : "none";
+  if (hasCustom) $("fontCustomOpt").textContent = t.customFontLabel(localStyle.custom_font_name);
+  $("fontFamily").value = (localStyle.font_family === "custom" && !hasCustom) ? "sans-serif" : (localStyle.font_family || "sans-serif");
+  renderTvPreview();
+}
+
+function renderTvPreview() {
+  const stage = $("tvStage");
+  const sub = $("tvPreview");
+  const scale = (stage.clientWidth || 640) / 1920;
+  const px = Math.max(9, localStyle.text_size_px * scale);
+  sub.style.fontSize = px.toFixed(1) + "px";
+  sub.style.fontFamily = cssFontFor(localStyle.font_family);
+  sub.style.fontWeight = localStyle.font_bold ? "700" : (localStyle.font_family === "sans-serif-medium" ? "500" : "400");
+  sub.style.color = hexToRgba(localStyle.text_color, localStyle.text_opacity);
+  sub.style.background = localStyle.bg_opacity > 0 ? hexToRgba(localStyle.bg_color, localStyle.bg_opacity) : "transparent";
+  sub.style.textShadow = (localStyle.text_shadow && localStyle.text_opacity > 0)
+    ? "0 0 " + Math.max(2, px * 0.16).toFixed(1) + "px rgba(0,0,0," + (localStyle.text_opacity / 100).toFixed(2) + ")"
+    : "none";
+  sub.style.padding = Math.max(2, px * 0.2).toFixed(1) + "px " + Math.max(6, px * 0.65).toFixed(1) + "px";
+  sub.style.maxWidth = localStyle.max_width_pct + "%";
+  const yPct = Math.min(84, Math.max(0, localStyle.vertical_pos_pct));
+  sub.style.bottom = yPct + "%";
+  sub.style.left = (50 + localStyle.horizontal_pos_pct) + "%";
+  sub.style.transform = "translateX(-50%)";
+}
+window.addEventListener("resize", renderTvPreview);
+
+let styleTimer = null;
+function pushStyle(preview = true) {
+  renderTvPreview();
+  clearTimeout(styleTimer);
+  styleTimer = setTimeout(async () => {
+    try {
+      const payload = Object.assign({}, localStyle, {preview});
+      delete payload.custom_font_name;
+      const res = await api("/style", payload);
+      if (res.style) localStyle = Object.assign({}, localStyle, res.style);
+    } catch (e) { toast(t.fail + e.message); }
+  }, 140);
+}
+
+function bindStyleControl(id, key, isNum, isBool) {
+  const el = $(id);
+  const ev = (el.type === "range" || el.type === "color") ? "input" : "change";
+  el.addEventListener(ev, () => {
+    localStyle[key] = isBool ? el.checked : (isNum ? Number(el.value) : el.value);
+    syncStyleInputs(localStyle);
+    pushStyle(true);
+  });
+}
+bindStyleControl("posY", "vertical_pos_pct", true, false);
+bindStyleControl("posX", "horizontal_pos_pct", true, false);
+bindStyleControl("maxW", "max_width_pct", true, false);
+bindStyleControl("sizeRange", "text_size_px", true, false);
+bindStyleControl("fontFamily", "font_family", false, false);
+bindStyleControl("fontBold", "font_bold", false, true);
+bindStyleControl("textShadow", "text_shadow", false, true);
+bindStyleControl("textColor", "text_color", false, false);
+bindStyleControl("textOpacity", "text_opacity", true, false);
+bindStyleControl("bgColor", "bg_color", false, false);
+bindStyleControl("bgOpacity", "bg_opacity", true, false);
+
+document.querySelectorAll("[data-y-nudge]").forEach((b) => b.onclick = () => {
+  localStyle.vertical_pos_pct = Math.max(0, Math.min(90, Math.round(localStyle.vertical_pos_pct) + Number(b.dataset.yNudge)));
+  syncStyleInputs(localStyle);
+  pushStyle(true);
+});
+$("centerXBtn").onclick = () => {
+  localStyle.horizontal_pos_pct = 0;
+  syncStyleInputs(localStyle);
+  pushStyle(true);
+};
+document.querySelectorAll("[data-tc]").forEach((b) => b.onclick = () => {
+  localStyle.text_color = b.dataset.tc;
+  syncStyleInputs(localStyle);
+  pushStyle(true);
+});
+document.querySelectorAll("[data-bc]").forEach((b) => b.onclick = () => {
+  localStyle.bg_color = b.dataset.bc;
+  syncStyleInputs(localStyle);
+  pushStyle(true);
+});
+$("previewStyleBtn").onclick = async () => {
+  const payload = Object.assign({}, localStyle, {preview: true});
+  delete payload.custom_font_name;
+  await api("/style", payload);
+  await api("/test", {});
+  toast(t.testSent);
+};
+$("resetStyleBtn").onclick = async () => {
+  const res = await api("/style", {reset: true, preview: true});
+  if (res.style) syncStyleInputs(res.style);
+  toast(t.saved);
+};
+$("uploadFontBtn").onclick = async () => {
+  const f = $("fontFile").files[0];
+  if (!f) return;
+  try {
+    const r = await fetch("/font?name=" + encodeURIComponent(f.name), {method: "POST", body: await f.arrayBuffer()});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.ok === false) throw new Error(d.error || r.statusText);
+    if (d.style) syncStyleInputs(d.style);
+    toast(t.fontLoaded);
+  } catch (e) { toast(t.fail + e.message); }
+};
+$("clearFontBtn").onclick = async () => {
+  const d = await api("/font/clear", {});
+  if (d.style) syncStyleInputs(d.style);
+  toast(t.saved);
+};
+
+/* ==================== Audio Dialogue-Cadence Auto-Sync Engine ==================== */
+const BIN_MS = 100;
+const MAX_BUF_BINS = 450; // rolling 45-second analysis window
+
+const SyncMatcher = {
+  buildTimeline(cues) {
+    let maxMs = 0;
+    const filtered = [];
+    for (const c of cues) {
+      const start = c[0], end = c[1], text = c[2] || "";
+      if (end > maxMs) maxMs = end;
+      const trimmed = text.trim();
+      // Ignore pure non-dialogue sound/music cues like [music playing] or (sighs) or ♪...♪
+      const nonSpeech = /^[\[\(（【♪♫][^\]\)）】]*[\]\)）】♪♫]$/.test(trimmed) || /^[♪♫\s]+$/.test(trimmed);
+      if (!nonSpeech && end > start) filtered.push([start, end]);
+    }
+    const totalBins = Math.max(10, Math.ceil((maxMs + 5000) / BIN_MS));
+    const act = new Float32Array(totalBins);
+    for (const [start, end] of filtered) {
+      const dur = end - start;
+      // Subtitles often linger slightly after speech ends for readability.
+      const effEnd = dur > 900 ? end - Math.min(200, dur * 0.12) : end;
+      const b0 = Math.max(0, Math.floor(start / BIN_MS));
+      const b1 = Math.min(totalBins, Math.ceil(effEnd / BIN_MS));
+      for (let i = b0; i < b1; i++) act[i] = 1.0;
+    }
+    // Softly bridge 1-2 bin (100-200ms) line breaks inside continuous speech.
+    for (let i = 1; i < totalBins - 2; i++) {
+      if (act[i] === 0 && act[i - 1] >= 0.9) {
+        if (act[i + 1] >= 0.9) act[i] = 0.65;
+        else if (act[i + 1] === 0 && act[i + 2] >= 0.9) { act[i] = 0.6; act[i + 1] = 0.6; }
+      }
+    }
+    // Smoothed dialogue onset landmarks (transitions from silence -> speech).
+    const onset = new Float32Array(totalBins);
+    const kernel = [0.25, 0.6, 1.0, 0.6, 0.25];
+    for (let i = 2; i < totalBins; i++) {
+      if (act[i] >= 0.85 && act[i - 1] < 0.3 && act[i - 2] < 0.3) {
+        for (let k = -2; k <= 2; k++) {
+          const idx = i + k;
+          if (idx >= 0 && idx < totalBins) onset[idx] = Math.max(onset[idx], kernel[k + 2]);
+        }
+      }
+    }
+    // Prefix sums for O(1) window mean & energy.
+    const prefS = new Float64Array(totalBins + 1);
+    const prefS2 = new Float64Array(totalBins + 1);
+    const prefO2 = new Float64Array(totalBins + 1);
+    for (let i = 0; i < totalBins; i++) {
+      prefS[i + 1] = prefS[i] + act[i];
+      prefS2[i + 1] = prefS2[i] + act[i] * act[i];
+      prefO2[i + 1] = prefO2[i] + onset[i] * onset[i];
+    }
+    // 4x downsampled coarse track (400ms bins) for instant full-movie scans.
+    const coarseLen = Math.ceil(totalBins / 4);
+    const coarse = new Float32Array(coarseLen);
+    for (let i = 0; i < coarseLen; i++) {
+      let s = 0, c = 0;
+      for (let j = i * 4; j < Math.min(totalBins, i * 4 + 4); j++) { s += act[j]; c++; }
+      coarse[i] = c ? s / c : 0;
+    }
+    return {cues, totalBins, act, onset, prefS, prefS2, prefO2, coarse};
+  },
+
+  extractSegments(vadArr) {
+    // Clean single-bin glitches and collect speech & silence runs.
+    const n = vadArr.length;
+    const clean = new Uint8Array(n);
+    for (let i = 0; i < n; i++) clean[i] = vadArr[i] ? 1 : 0;
+    for (let i = 1; i < n - 1; i++) {
+      if (clean[i] !== clean[i - 1] && clean[i] !== clean[i + 1]) clean[i] = clean[i - 1];
+    }
+    const segs = [];
+    let i = 0;
+    while (i < n) {
+      const val = clean[i];
+      let j = i + 1;
+      while (j < n && clean[j] === val) j++;
+      if (j - i >= 2) segs.push({speech: val === 1, start: i, end: j, len: j - i});
+      i = j;
+    }
+    return segs;
+  },
+
+  buildLiveOnset(probArr) {
+    const n = probArr.length;
+    const out = new Float32Array(n);
+    const kernel = [0.25, 0.6, 1.0, 0.6, 0.25];
+    for (let i = 2; i < n; i++) {
+      if (probArr[i] >= 0.55 && probArr[i - 1] < 0.35 && probArr[i - 2] < 0.35) {
+        for (let k = -2; k <= 2; k++) {
+          const idx = i + k;
+          if (idx >= 0 && idx < n) out[idx] = Math.max(out[idx], kernel[k + 2]);
+        }
+      }
+    }
+    return out;
+  },
+
+  scoreAt(tl, prob, liveOnset, segs, startBin, vMean, vStd, liveOnsetNorm) {
+    const M = prob.length;
+    if (startBin < 0 || startBin + M > tl.totalBins) return -1;
+    const act = tl.act, onset = tl.onset;
+    const sumS = tl.prefS[startBin + M] - tl.prefS[startBin];
+    const sumS2 = tl.prefS2[startBin + M] - tl.prefS2[startBin];
+    const sMean = sumS / M;
+    const sVar = Math.max(0, sumS2 - sumS * sMean);
+    const sStd = Math.sqrt(sVar);
+
+    let dot = 0, oDot = 0;
+    for (let k = 0; k < M; k++) {
+      dot += (prob[k] - vMean) * (act[startBin + k] - sMean);
+      if (liveOnset[k] > 0) oDot += liveOnset[k] * onset[startBin + k];
+    }
+    const ncc = (vStd > 1e-4 && sStd > 1e-4) ? dot / (vStd * sStd) : 0;
+
+    const subOnsetE = tl.prefO2[startBin + M] - tl.prefO2[startBin];
+    const onsetCos = (liveOnsetNorm > 1e-4 && subOnsetE > 1e-4)
+      ? oDot / (liveOnsetNorm * Math.sqrt(subOnsetE))
+      : 0;
+
+    // Segment-length & silence-gap agreement score.
+    let spSum = 0, spBins = 0, gaSum = 0, gaBins = 0;
+    for (const seg of segs) {
+      const a = startBin + seg.start, b = startBin + seg.end;
+      const subSpeech = tl.prefS[b] - tl.prefS[a];
+      if (seg.speech) { spSum += subSpeech; spBins += seg.len; }
+      else { gaSum += (seg.len - subSpeech); gaBins += seg.len; }
+    }
+    const spPrec = spBins > 0 ? spSum / spBins : 0.5;
+    const gaPrec = gaBins > 0 ? gaSum / gaBins : 0.5;
+    const segF1 = (spPrec + gaPrec > 1e-6) ? (2 * spPrec * gaPrec) / (spPrec + gaPrec) : 0;
+    const segScore = segF1 * 2 - 1; // [-1, +1]
+
+    return 0.50 * ncc + 0.30 * onsetCos + 0.20 * segScore;
+  },
+
+  match(tl, prob, vad, searchStartBin, searchEndBin) {
+    const M = prob.length;
+    const maxStart = tl.totalBins - M;
+    if (maxStart < 0 || M < 40) return null;
+    const lo = Math.max(0, Math.min(maxStart, searchStartBin));
+    const hi = Math.max(lo, Math.min(maxStart, searchEndBin));
+
+    let vSum = 0;
+    for (let k = 0; k < M; k++) vSum += prob[k];
+    const vMean = vSum / M;
+    let vVar = 0;
+    for (let k = 0; k < M; k++) { const d = prob[k] - vMean; vVar += d * d; }
+    const vStd = Math.sqrt(vVar);
+    if (vStd < 0.6) return null; // Flat signal (all silence or all noise)
+
+    const liveOnset = this.buildLiveOnset(prob);
+    let oNorm2 = 0;
+    for (let k = 0; k < M; k++) oNorm2 += liveOnset[k] * liveOnset[k];
+    const liveOnsetNorm = Math.sqrt(oNorm2);
+    const segs = this.extractSegments(vad);
+    const speechSegs = segs.filter((s) => s.speech).length;
+
+    let candidates = []; // {bin, score}
+    let bgSum = 0, bgSum2 = 0, bgCount = 0;
+
+    if (hi - lo <= 6500) {
+      // Exact 100ms scan over the entire search range.
+      for (let i = lo; i <= hi; i++) {
+        const sc = this.scoreAt(tl, prob, liveOnset, segs, i, vMean, vStd, liveOnsetNorm);
+        candidates.push({bin: i, score: sc});
+        bgSum += sc; bgSum2 += sc * sc; bgCount++;
+      }
+    } else {
+      // Coarse 400ms scan -> refine top 36 peaks at full 100ms precision.
+      const cM = Math.floor(M / 4);
+      const cProb = new Float32Array(cM);
+      let cMean = 0;
+      for (let k = 0; k < cM; k++) {
+        const v = (prob[k * 4] + prob[k * 4 + 1] + prob[k * 4 + 2] + prob[k * 4 + 3]) * 0.25;
+        cProb[k] = v; cMean += v;
+      }
+      cMean /= cM;
+      let cVar = 0;
+      for (let k = 0; k < cM; k++) { const d = cProb[k] - cMean; cVar += d * d; }
+      const cStd = Math.sqrt(cVar) || 1;
+      const cLo = Math.floor(lo / 4), cHi = Math.min(tl.coarse.length - cM, Math.ceil(hi / 4));
+      const coarseScores = [];
+      for (let ci = cLo; ci <= cHi; ci++) {
+        let sMean = 0;
+        for (let k = 0; k < cM; k++) sMean += tl.coarse[ci + k];
+        sMean /= cM;
+        let dot = 0, sVar = 0;
+        for (let k = 0; k < cM; k++) {
+          const ds = tl.coarse[ci + k] - sMean;
+          dot += (cProb[k] - cMean) * ds;
+          sVar += ds * ds;
+        }
+        const sc = sVar > 1e-4 ? dot / (cStd * Math.sqrt(sVar)) : 0;
+        coarseScores.push({ci, sc});
+        bgSum += sc; bgSum2 += sc * sc; bgCount++;
+      }
+      coarseScores.sort((a, b) => b.sc - a.sc);
+      const picked = [];
+      for (const item of coarseScores) {
+        if (picked.every((p) => Math.abs(p.ci - item.ci) >= 6)) {
+          picked.push(item);
+          if (picked.length >= 36) break;
+        }
+      }
+      const seen = new Set();
+      for (const p of picked) {
+        const rLo = Math.max(lo, p.ci * 4 - 16);
+        const rHi = Math.min(hi, p.ci * 4 + 16);
+        for (let i = rLo; i <= rHi; i++) {
+          if (seen.has(i)) continue;
+          seen.add(i);
+          const sc = this.scoreAt(tl, prob, liveOnset, segs, i, vMean, vStd, liveOnsetNorm);
+          candidates.push({bin: i, score: sc});
+        }
+      }
+      // Re-estimate fine background distribution on refined + sampled baseline.
+      bgSum = 0; bgSum2 = 0; bgCount = 0;
+      const step = Math.max(1, Math.floor((hi - lo) / 400));
+      for (let i = lo; i <= hi; i += step) {
+        const sc = this.scoreAt(tl, prob, liveOnset, segs, i, vMean, vStd, liveOnsetNorm);
+        bgSum += sc; bgSum2 += sc * sc; bgCount++;
+      }
+    }
+
+    candidates.sort((a, b) => b.score - a.score);
+    const peaks = [];
+    for (const c of candidates) {
+      if (peaks.every((p) => Math.abs(p.bin - c.bin) >= 30)) {
+        peaks.push(c);
+        if (peaks.length >= 3) break;
+      }
+    }
+    if (!peaks.length) return null;
+
+    const mu = bgCount ? bgSum / bgCount : 0;
+    const sigma = bgCount ? Math.sqrt(Math.max(1e-6, bgSum2 / bgCount - mu * mu)) : 0.15;
+    const best = peaks[0];
+    const second = peaks[1] ? peaks[1].score : mu;
+    const z = (best.score - mu) / (sigma + 1e-4);
+    const margin = best.score - second;
+
+    // Combine score quality, peak distinctiveness (Z + margin), and evidence length into 0..99%.
+    const durSec = M * BIN_MS / 1000;
+    const evFactor = Math.min(1, durSec / 14) * Math.min(1, speechSegs / 3);
+    const rawConf = Math.max(0, Math.min(1, (best.score - 0.25) / 0.45)) * 0.40
+      + Math.max(0, Math.min(1, (z - 2.2) / 2.6)) * 0.35
+      + Math.max(0, Math.min(1, (margin - 0.03) / 0.18)) * 0.25;
+    const confidence = Math.round(Math.max(0, Math.min(99, rawConf * evFactor * 100)));
+
+    return {peaks, best, z, margin, confidence, speechSegs, segs, durSec};
+  },
+
+  cueAt(cues, ms) {
+    let best = null, bestDist = 4000;
+    for (const c of cues) {
+      if (ms >= c[0] && ms <= c[1]) return c[2];
+      const d = ms < c[0] ? c[0] - ms : ms - c[1];
+      if (d < bestDist) { bestDist = d; best = c[2]; }
+    }
+    return best || "";
+  }
+};
+
+/* ==================== Live iPhone Mic Capture & Auto-Sync Controller ==================== */
+let syncRunning = false;
+let syncCtx = null, syncStream = null, syncAnalyser = null, syncFreqBuf = null;
+let syncPollTimer = null, syncMatchTimer = null;
+let syncTimeline = null;
+let syncProb = [], syncVad = [], syncDbHistory = [];
+let syncEpochWall = 0, syncLastBinIdx = -1;
+let syncBufStartWall = 0, syncBufStartTvPos = 0, syncStartOffsetMs = 0, syncTvWasPlaying = false;
+let syncSubAccum = {pLow: 0, pSpeech: 0, pHigh: 0, count: 0};
+let syncHangover = 0, syncIsSpeaking = false;
+let syncLastBestStartMs = null, syncStableHits = 0, syncAutoApplied = false;
+
+$("syncSens").oninput = () => {
+  const v = Number($("syncSens").value);
+  $("syncSensVal").textContent = (v > 0 ? "+" : "") + v + " dB";
+};
+
+function stopAutoSync() {
+  syncRunning = false;
+  clearInterval(syncPollTimer); syncPollTimer = null;
+  clearInterval(syncMatchTimer); syncMatchTimer = null;
+  if (syncStream) {
+    syncStream.getTracks().forEach((tr) => tr.stop());
+    syncStream = null;
+  }
+  if (syncCtx) {
+    syncCtx.close().catch(() => {});
+    syncCtx = null;
+  }
+  $("syncToggleBtn").textContent = t.startListen;
+  $("syncToggleBtn").className = "primary";
+  $("syncStateBadge").style.display = "none";
+}
+
+function drawAlignmentCanvas(prob, tl, bestStartBin) {
+  const canvas = $("syncCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#161424";
+  ctx.fillRect(0, 0, W, H);
+
+  const labelW = 52;
+  const plotW = W - labelW - 10;
+  ctx.fillStyle = "#a5a0c4";
+  ctx.font = "bold 20px -apple-system,sans-serif";
+  ctx.fillText(t.trackLive, 8, 52);
+  ctx.fillText(t.trackSub, 8, 122);
+
+  // Horizontal divider
+  ctx.strokeStyle = "rgba(255,255,255,0.12)";
+  ctx.beginPath(); ctx.moveTo(labelW, H / 2); ctx.lineTo(W - 8, H / 2); ctx.stroke();
+
+  const M = prob.length;
+  if (!M) return;
+  const barW = plotW / Math.max(M, 50);
+
+  // Top track: Live microphone speech probability
+  for (let k = 0; k < M; k++) {
+    const p = prob[k];
+    const h = Math.max(4, p * 54);
+    ctx.fillStyle = p >= 0.5 ? "#4ade80" : "#475569";
+    ctx.fillRect(labelW + k * barW, 66 - h, Math.max(1.5, barW - 0.6), h);
+  }
+
+  // Bottom track: Best matched subtitle speech timeline
+  if (tl && bestStartBin != null && bestStartBin >= 0) {
+    for (let k = 0; k < M; k++) {
+      const idx = bestStartBin + k;
+      const a = (idx >= 0 && idx < tl.totalBins) ? tl.act[idx] : 0;
+      const h = Math.max(4, a * 54);
+      ctx.fillStyle = a >= 0.5 ? "#a78bfa" : "#312e45";
+      ctx.fillRect(labelW + k * barW, 140 - h, Math.max(1.5, barW - 0.6), h);
+    }
+  }
+}
+
+async function applySyncMatch(subStartMs, isFullMode, isAuto) {
+  const elapsedMs = performance.now() - syncBufStartWall;
+  if (isFullMode) {
+    const targetPos = Math.max(0, Math.round(subStartMs + elapsedMs));
+    await api("/offset", {offset_ms: 0});
+    await api("/clock", {action: "set", position_ms: targetPos, playing: true});
+    const desc = t.posMatch(fmt(targetPos));
+    toast(isAuto ? t.appliedAuto(desc) : t.appliedManual(desc));
+  } else {
+    // offset_new = P_0 - t_sub_0
+    const newOffsetMs = Math.round(syncBufStartTvPos - subStartMs);
+    await api("/offset?notify=1", {offset_ms: newOffsetMs});
+    const desc = t.offsetMatch(newOffsetMs / 1000);
+    toast(isAuto ? t.appliedAuto(desc) : t.appliedManual(desc));
+  }
+  refresh();
+}
+
+function runSyncMatchStep() {
+  if (!syncRunning || !syncTimeline) return;
+  const M = syncProb.length;
+  const segs = SyncMatcher.extractSegments(syncVad);
+  const speechSegs = segs.filter((s) => s.speech).length;
+  $("syncStats").textContent = t.listeningStats(M * BIN_MS / 1000, speechSegs);
+
+  // Show recent detected speech/gap durations
+  const recent = segs.slice(-6).map((s) => (s.len * 0.1).toFixed(1) + "s " + (s.speech ? "🗣" : "⏸"));
+  $("syncRhythm").textContent = recent.length ? (t.rhythmLabel + recent.join(" · ")) : t.analyzing;
+
+  if (M < 50) {
+    drawAlignmentCanvas(syncProb, syncTimeline, null);
+    return;
+  }
+
+  const mode = $("syncMode").value;
+  let searchLo = 0, searchHi = syncTimeline.totalBins - M;
+  if (mode !== "full") {
+    const radiusBins = (mode === "offset300" ? 3000 : 600);
+    const expectedSubBin = Math.round((syncBufStartTvPos - syncStartOffsetMs) / BIN_MS);
+    searchLo = Math.max(0, expectedSubBin - radiusBins);
+    searchHi = Math.min(syncTimeline.totalBins - M, expectedSubBin + radiusBins);
+  }
+
+  const res = SyncMatcher.match(syncTimeline, syncProb, syncVad, searchLo, searchHi);
+  if (!res) {
+    drawAlignmentCanvas(syncProb, syncTimeline, null);
+    return;
+  }
+
+  drawAlignmentCanvas(syncProb, syncTimeline, res.best.bin);
+
+  const isFull = mode === "full";
+  const elapsedMs = performance.now() - syncBufStartWall;
+  const box = $("syncMatches");
+  box.innerHTML = "";
+  res.peaks.forEach((pk, idx) => {
+    const subStartMs = pk.bin * BIN_MS;
+    const nowSubMs = subStartMs + elapsedMs;
+    const quote = SyncMatcher.cueAt(syncTimeline.cues, nowSubMs);
+    const label = isFull
+      ? t.posMatch(fmt(nowSubMs))
+      : t.offsetMatch((syncBufStartTvPos - subStartMs) / 1000);
+    const conf = idx === 0 ? res.confidence : Math.max(5, Math.round(res.confidence * Math.max(0.2, pk.score / (res.best.score || 1))));
+    const confCls = conf >= 75 ? "high" : (conf >= 45 ? "mid" : "");
+
+    const card = document.createElement("div");
+    card.className = "match-card" + (idx === 0 ? " best" : "");
+    const head = document.createElement("div");
+    head.className = "match-head";
+    head.innerHTML = "<strong>" + label + '</strong><span class="conf ' + confCls + '">' + t.confidence(conf) + "</span>";
+    const btn = document.createElement("button");
+    btn.className = idx === 0 ? "primary small" : "small";
+    btn.textContent = t.applyMatch;
+    btn.onclick = async () => {
+      try {
+        await applySyncMatch(subStartMs, isFull, false);
+        stopAutoSync();
+      } catch (e) { toast(t.fail + e.message); }
+    };
+    head.appendChild(btn);
+    card.appendChild(head);
+    if (quote) {
+      const q = document.createElement("div");
+      q.className = "match-quote";
+      q.textContent = "“" + quote + "”";
+      card.appendChild(q);
+    }
+    box.appendChild(card);
+  });
+
+  // Stability & high-confidence auto-apply check
+  const bestStartMs = res.best.bin * BIN_MS;
+  if (syncLastBestStartMs !== null && Math.abs(bestStartMs - syncLastBestStartMs) <= 500) {
+    syncStableHits++;
+  } else {
+    syncStableHits = 1;
+  }
+  syncLastBestStartMs = bestStartMs;
+
+  const minDur = isFull ? 15 : 10;
+  const minSegs = isFull ? 4 : 3;
+  const minZ = isFull ? 4.2 : 3.8;
+  const locked = res.durSec >= minDur && res.speechSegs >= minSegs && res.best.score >= 0.50
+    && res.margin >= 0.12 && res.z >= minZ && res.confidence >= 78 && syncStableHits >= 2;
+
+  if (locked && $("syncAutoApply").checked && !syncAutoApplied) {
+    syncAutoApplied = true;
+    applySyncMatch(bestStartMs, isFull, true).then(() => stopAutoSync()).catch((e) => toast(t.fail + e.message));
+  }
+}
+
+$("syncToggleBtn").onclick = async () => {
+  if (syncRunning) {
+    stopAutoSync();
+    return;
+  }
+  if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    updateSecureContextUi();
+    return;
+  }
+  // Create & resume AudioContext synchronously inside user click for iOS Safari!
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  syncCtx = new AudioCtx();
+  syncCtx.resume().catch(() => {});
+
+  try {
+    const tReq0 = performance.now();
+    const cueData = await api("/cues");
+    const tReq1 = performance.now();
+    if (!cueData.cues || !cueData.cues.length) {
+      stopAutoSync();
+      toast(t.needSubFirst);
+      return;
+    }
+    syncTimeline = SyncMatcher.buildTimeline(cueData.cues);
+    syncTvWasPlaying = !!cueData.playing;
+    syncStartOffsetMs = cueData.offset_ms || 0;
+    const basePos = cueData.position_ms || 0;
+    const posSampleTime = (tReq0 + tReq1) / 2;
+
+    // Auto-select full movie scan if clock isn't running yet
+    if (!syncTvWasPlaying && $("syncMode").value !== "full") {
+      $("syncMode").value = "full";
+    }
+
+    try {
+      syncStream = await navigator.mediaDevices.getUserMedia({
+        audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}
+      });
+    } catch (_) {
+      syncStream = await navigator.mediaDevices.getUserMedia({audio: true});
+    }
+    await syncCtx.resume();
+
+    const src = syncCtx.createMediaStreamSource(syncStream);
+    syncAnalyser = syncCtx.createAnalyser();
+    syncAnalyser.fftSize = 2048;
+    syncAnalyser.smoothingTimeConstant = 0.2;
+    src.connect(syncAnalyser);
+    syncFreqBuf = new Float32Array(syncAnalyser.frequencyBinCount);
+
+    syncProb = [];
+    syncVad = [];
+    syncDbHistory = [];
+    syncSubAccum = {pLow: 0, pSpeech: 0, pHigh: 0, count: 0};
+    syncHangover = 0;
+    syncIsSpeaking = false;
+    syncLastBestStartMs = null;
+    syncStableHits = 0;
+    syncAutoApplied = false;
+    syncEpochWall = performance.now();
+    syncLastBinIdx = -1;
+    syncBufStartWall = syncEpochWall;
+    syncBufStartTvPos = basePos + (syncTvWasPlaying ? (syncBufStartWall - posSampleTime) : 0);
+
+    syncRunning = true;
+    $("syncToggleBtn").textContent = t.stopListen;
+    $("syncToggleBtn").className = "danger";
+    $("syncLive").style.display = "";
+    $("syncMatches").innerHTML = "";
+    $("syncRhythm").textContent = t.analyzing;
+    $("syncStateBadge").style.display = "";
+    $("syncStateBadge").className = "vad-badge speaking";
+    $("syncStateBadge").textContent = "REC";
+
+    const binHz = syncCtx.sampleRate / syncAnalyser.fftSize;
+    const lowA = Math.max(1, Math.floor(60 / binHz)), lowB = Math.ceil(250 / binHz);
+    const spA = Math.max(lowB + 1, Math.floor(300 / binHz)), spB = Math.min(syncFreqBuf.length - 1, Math.ceil(3400 / binHz));
+    const hiA = Math.min(syncFreqBuf.length - 1, Math.floor(4000 / binHz)), hiB = Math.min(syncFreqBuf.length - 1, Math.ceil(7500 / binHz));
+
+    // Poll every 30ms and lock bin emission to exact wall-clock 100ms slots (zero setInterval drift).
+    syncPollTimer = setInterval(() => {
+      if (!syncRunning || !syncAnalyser) return;
+      syncAnalyser.getFloatFrequencyData(syncFreqBuf);
+      let pLow = 0, pSpeech = 0, pHigh = 0;
+      for (let i = lowA; i <= lowB; i++) pLow += Math.pow(10, syncFreqBuf[i] / 10);
+      for (let i = spA; i <= spB; i++) pSpeech += Math.pow(10, syncFreqBuf[i] / 10);
+      for (let i = hiA; i <= hiB; i++) pHigh += Math.pow(10, syncFreqBuf[i] / 10);
+      syncSubAccum.pLow += pLow;
+      syncSubAccum.pSpeech += pSpeech;
+      syncSubAccum.pHigh += pHigh;
+      syncSubAccum.count++;
+
+      const curBinIdx = Math.floor((performance.now() - syncEpochWall) / BIN_MS);
+      if (curBinIdx <= syncLastBinIdx) return;
+
+      const aLow = syncSubAccum.pLow / syncSubAccum.count;
+      const aSpeech = syncSubAccum.pSpeech / syncSubAccum.count;
+      const aHigh = syncSubAccum.pHigh / syncSubAccum.count;
+      syncSubAccum = {pLow: 0, pSpeech: 0, pHigh: 0, count: 0};
+
+      const speechDb = 10 * Math.log10(aSpeech + 1e-12);
+      const speechRatio = aSpeech / (aLow + aSpeech + aHigh + 1e-12);
+
+      const binsToEmit = Math.min(5, curBinIdx - syncLastBinIdx);
+      syncLastBinIdx = curBinIdx;
+      for (let b = 0; b < binsToEmit; b++) {
+        syncDbHistory.push(speechDb);
+        if (syncDbHistory.length > 150) syncDbHistory.shift();
+        const sortedDb = syncDbHistory.slice().sort((a, bb) => a - bb);
+        const floorIdx = Math.floor(sortedDb.length * 0.20);
+        const noiseFloorDb = sortedDb[floorIdx] ?? -75;
+
+        const snrDb = speechDb - noiseFloorDb;
+        const sens = Number($("syncSens").value) || 0;
+        const threshDb = 6.5 - sens;
+        const pSnr = 1 / (1 + Math.exp(-(snrDb - threshDb) * 0.48));
+        const bandGate = Math.max(0.15, Math.min(1.0, (speechRatio - 0.22) / 0.30));
+        const prob = pSnr * bandGate;
+
+        if (prob >= 0.50) {
+          syncIsSpeaking = true;
+          syncHangover = 2;
+        } else if (syncIsSpeaking && (prob >= 0.34 || syncHangover > 0)) {
+          syncHangover = Math.max(0, syncHangover - 1);
+        } else {
+          syncIsSpeaking = false;
+        }
+
+        syncProb.push(prob);
+        syncVad.push(syncIsSpeaking ? 1 : 0);
+        if (syncProb.length > MAX_BUF_BINS) {
+          syncProb.shift();
+          syncVad.shift();
+          syncBufStartWall += BIN_MS;
+          if (syncTvWasPlaying) syncBufStartTvPos += BIN_MS;
+        }
+
+        if (b === binsToEmit - 1) {
+          const levelPct = Math.max(0, Math.min(100, (speechDb + 80) * 1.4));
+          const floorPct = Math.max(0, Math.min(100, (noiseFloorDb + threshDb + 80) * 1.4));
+          $("micBar").style.width = levelPct.toFixed(0) + "%";
+          $("micFloor").style.left = floorPct.toFixed(0) + "%";
+          $("vadBadge").textContent = syncIsSpeaking ? t.speaking : t.silence;
+          $("vadBadge").className = "vad-badge" + (syncIsSpeaking ? " speaking" : "");
+        }
+      }
+    }, 30);
+
+    syncMatchTimer = setInterval(runSyncMatchStep, 1000);
+  } catch (e) {
+    stopAutoSync();
+    toast(t.micDenied + e.message);
+  }
+};
+
+/* ==================== Core Polling & Existing Controls ==================== */
+async function refresh() {
+  try {
+    state = await api("/status");
+  } catch (e) { return; }
+  $("power").textContent = state.enabled === false ? t.subsOff : t.subsOn;
+  $("power").className = state.enabled === false ? "" : "primary";
+  $("clock").textContent = fmt(state.position_ms);
+  $("toggle").textContent = state.playing ? t.pause : t.play;
+  $("now").textContent = state.text || " ";
+  $("offset").textContent = (state.offset_ms / 1000).toFixed(1) + " s";
+  $("loaded").textContent = state.cues ? t.loaded(state.name, state.cues) : t.none;
+  $("haStatus").textContent = state.ha_active ? t.haActive : t.haIdle;
+  if (!styleInitialized && state.style) {
+    styleInitialized = true;
+    syncStyleInputs(state.style);
+  }
+  renderHeaderBadges();
+  $("version").textContent = "Subveil " + (state.app_version || "");
+}
+async function loadSettings() {
+  const s = await api("/settings");
+  $("apiKey").placeholder = s.api_key_set ? t.keySet(s.api_key_hint) : t.apiKey;
+  $("langs").value = s.languages;
+  return s;
+}
+
+$("testBtn").onclick = async () => {
+  const d = await api("/test", {});
+  toast(d.overlay ? t.testSent : t.testNoOverlay);
+};
+$("power").onclick = async () => { await api("/enabled", {enabled: state.enabled === false}); refresh(); };
+$("toggle").onclick = async () => { await api("/clock", {action: "toggle"}); refresh(); };
+document.querySelectorAll("[data-seek]").forEach((b) => b.onclick = async () => {
+  await api("/clock", {action: "seek", delta_ms: Number(b.dataset.seek)}); refresh();
+});
+$("setBtn").onclick = async () => {
+  const ms = parseTime($("setTime").value);
+  if (ms === null) return;
+  await api("/clock", {action: "set", position_ms: ms}); refresh();
+};
+$("offsetSet").onclick = async () => {
+  const v = parseFloat($("offsetSec").value);
+  if (Number.isNaN(v)) return;
+  await api("/offset?notify=1", {offset_ms: Math.round(v * 1000)});
+  $("offsetSec").value = "";
+  refresh();
+};
+document.querySelectorAll("[data-offset]").forEach((b) => b.onclick = async () => {
+  const v = b.dataset.offset === "reset" ? 0 : state.offset_ms + Number(b.dataset.offset);
+  await api("/offset?notify=1", {offset_ms: v}); refresh();
+});
+$("clearBtn").onclick = async () => { await api("/clear", {}); refresh(); };
+$("uploadBtn").onclick = async () => {
   const f = $("file").files[0];
   if (!f) return;
   const r = await fetch("/subtitle?name=" + encodeURIComponent(f.name), {method: "POST", body: await f.arrayBuffer()});
-  alert(r.ok ? t.ok : t.fail + await r.text());
+  const d = await r.json().catch(() => ({}));
+  toast(r.ok ? t.loaded(f.name, d.cues) : t.fail + (d.error || r.statusText));
   refresh();
 };
-$("power").onclick = () => post("/enabled", {enabled: !$("power").dataset.on});
-$("clear").onclick = () => post("/clear", {});
-$("test").onclick = async () => {
-  const d = await (await fetch("/test", {method: "POST", body: "{}"})).json();
-  alert(d.overlay ? t.testSent : t.testNoOverlay);
+$("saveBtn").onclick = async () => {
+  const body = {languages: $("langs").value};
+  if ($("apiKey").value.trim()) body.api_key = $("apiKey").value.trim();
+  await api("/settings", body);
+  $("apiKey").value = "";
+  await loadSettings();
+  toast(t.saved);
 };
-$("apply").onclick = () => post("/style", {text_size_px: +$("size").value});
-for (const b of document.querySelectorAll("[data-nudge]")) {
-  b.onclick = async () => {
-    const s = await status();
-    post("/offset?notify=1", {offset_ms: s.offset_ms + Number(b.dataset.nudge)});
-  };
+
+function resultLabel(c) {
+  const tags = ["<span class=tag>" + c.language + "</span>", "<span class=tag>↓" + c.downloads + "</span>"];
+  if (c.hearing_impaired) tags.push("<span class=tag>HI</span>");
+  if (c.machine_translated) tags.push("<span class=tag>MT</span>");
+  const name = document.createElement("span");
+  name.textContent = c.release;
+  return tags.join("") + name.innerHTML;
 }
+async function search() {
+  const query = $("query").value.trim();
+  if (!query) return;
+  const body = {query};
+  if ($("season").value && $("episode").value) {
+    body.season = Number($("season").value);
+    body.episode = Number($("episode").value);
+  }
+  $("searchInfo").textContent = t.searching;
+  $("results").innerHTML = "";
+  try {
+    const {results} = await api("/search", body);
+    $("searchInfo").textContent = results.length ? t.results(results.length) : t.noResults;
+    for (const c of results) {
+      const li = document.createElement("li");
+      li.innerHTML = "<span class=label>" + resultLabel(c) + "</span>";
+      const b = document.createElement("button");
+      b.textContent = t.use;
+      b.onclick = async () => {
+        b.disabled = true;
+        toast(t.loading);
+        try {
+          const d = await api("/download", {file_id: c.file_id});
+          toast(t.loaded(d.name, d.cues));
+        } catch (e) { toast(t.fail + e.message); }
+        b.disabled = false;
+        refresh();
+      };
+      li.appendChild(b);
+      $("results").appendChild(li);
+    }
+  } catch (e) {
+    $("searchInfo").textContent = t.fail + e.message;
+  }
+}
+$("searchBtn").onclick = search;
+$("query").onkeydown = (e) => { if (e.key === "Enter") search(); };
+
+async function atvRefresh() {
+  let s;
+  try { s = await api("/atv"); } catch (e) { return; }
+  const c = s.connection || {};
+  atvConnected = c.status === "connected";
+  renderHeaderBadges();
+  let line = s.paired ? (s.name || c.device || "Apple TV") + " · " + (t.atvStatus[c.status] || c.status || "") : t.atvNotPaired;
+  if (c.error) line += " (" + c.error + ")";
+  $("atvState").textContent = line;
+  $("atvForget").style.display = s.paired ? "" : "none";
+  $("atvReload").style.display = s.paired ? "" : "none";
+  const p = c.playing;
+  $("atvNow").style.display = p ? "" : "none";
+  if (p) {
+    let what = p.series ? p.series + (p.season ? " S" + p.season : "") + (p.episode ? "E" + p.episode : "") + " · " + p.title : p.title;
+    $("atvNow").textContent = (p.state === "playing" ? "▶ " : "❚❚ ") + (what || p.app || "") +
+      (p.position_ms != null ? "  " + fmt(p.position_ms) + (p.total_s ? " / " + fmt(p.total_s * 1000) : "") : "");
+  }
+  $("atvAutoSync").checked = s.auto_sync;
+  $("atvAutoSearch").checked = s.auto_search;
+  $("atvAuto").textContent = s.auto_message || "";
+}
+$("atvScan").onclick = async () => {
+  $("atvDevices").innerHTML = "";
+  $("atvState").textContent = t.atvScanning;
+  try {
+    const {devices} = await api("/atv/scan", {});
+    if (!devices.length) $("atvState").textContent = t.atvNone;
+    for (const d of devices) {
+      const li = document.createElement("li");
+      const label = document.createElement("span");
+      label.className = "label";
+      label.textContent = d.name + " · " + d.model + " · " + d.address;
+      const b = document.createElement("button");
+      b.textContent = t.atvPairBtn;
+      b.onclick = async () => {
+        toast(t.atvStarting);
+        try {
+          await api("/atv/pair/begin", {id: d.id, address: d.address, name: d.name});
+          $("atvPinRow").style.display = "";
+          $("atvPin").focus();
+        } catch (e) { toast(t.fail + e.message); }
+      };
+      li.append(label, b);
+      $("atvDevices").appendChild(li);
+    }
+  } catch (e) { $("atvState").textContent = t.fail + e.message; }
+};
+$("atvPinBtn").onclick = async () => {
+  try {
+    await api("/atv/pair/finish", {pin: $("atvPin").value.trim()});
+    $("atvPinRow").style.display = "none";
+    $("atvDevices").innerHTML = "";
+    $("atvPin").value = "";
+    toast(t.atvPaired);
+  } catch (e) { toast(t.fail + e.message); }
+  atvRefresh();
+};
+$("atvReload").onclick = async () => { await api("/atv/reload", {}); toast(t.atvReloading); atvRefresh(); };
+$("atvForget").onclick = async () => { await api("/atv/forget", {}); atvRefresh(); };
+$("atvAutoSync").onchange = (e) => api("/atv/options", {auto_sync: e.target.checked});
+$("atvAutoSearch").onchange = (e) => api("/atv/options", {auto_search: e.target.checked});
+
+atvRefresh();
+setInterval(atvRefresh, 1000);
+loadSettings().then((s) => { if (!s.api_key_set) $("searchInfo").textContent = t.needKey; });
 refresh();
-setInterval(refresh, 2000);
+setInterval(refresh, 500);
 </script>
 </body>
 </html>

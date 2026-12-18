@@ -6,7 +6,7 @@ import com.chaquo.python.PyObject;
 import com.chaquo.python.Python;
 import com.chaquo.python.android.AndroidPlatform;
 
-/** Talks to the Apple TV through pyatv (see variants/standalone/python/subveil_atv.py). */
+/** Talks to the Apple TV through pyatv (see python/subveil_atv.py). */
 final class AppleTv {
     private final Context context;
     private PyObject module;
@@ -22,7 +22,9 @@ final class AppleTv {
     /** Starting Python and importing pyatv takes a few seconds; do not call on the main thread. */
     private synchronized PyObject module() {
         if (module == null) {
-            if (!Python.isStarted()) Python.start(new AndroidPlatform(context));
+            synchronized (Python.class) {
+                if (!Python.isStarted()) Python.start(new AndroidPlatform(context));
+            }
             module = Python.getInstance().getModule("subveil_atv");
         }
         return module;

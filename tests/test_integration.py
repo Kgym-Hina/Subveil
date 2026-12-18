@@ -131,6 +131,26 @@ async def test_auto_match_and_controls(hass: HomeAssistant, aioclient_mock: Aioh
     assert calls(aioclient_mock, "/enabled")[-1][2] == {"enabled": False}
     assert hass.states.get(switch).state == "off"
 
+    await hass.services.async_call(
+        DOMAIN,
+        "set_style",
+        {
+            "text_size_px": 48,
+            "font_family": "serif",
+            "text_color": "#FFE066",
+            "bg_opacity": 25,
+            "vertical_pos_pct": 12,
+        },
+        blocking=True,
+    )
+    assert calls(aioclient_mock, "/style")[-1][2] == {
+        "text_size_px": 48.0,
+        "font_family": "serif",
+        "text_color": "#FFE066",
+        "bg_opacity": 25,
+        "vertical_pos_pct": 12.0,
+    }
+
     hass.states.async_set(PLAYER, "idle", {})
     await hass.async_block_till_done()
     assert calls(aioclient_mock, "/visible")[-1][2] == {"visible": False}

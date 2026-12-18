@@ -18,7 +18,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** Minimal OpenSubtitles.com REST client used by the standalone web page. */
+/** Minimal OpenSubtitles.com REST client used by the TV app's web panel and Apple TV sync. */
 final class OpenSubtitles {
     private static final String API = "https://api.opensubtitles.com/api/v1";
     static final String USER_AGENT = "Subveil/" + BuildInfo.VERSION + " (+https://github.com/Kgym-Hina/Subveil)";

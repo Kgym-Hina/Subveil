@@ -42,3 +42,84 @@ set_text_size:
           min: 12
           max: 200
           unit_of_measurement: px
+
+set_style:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: subveil
+    text_size_px:
+      example: 40
+      selector:
+        number:
+          min: 12
+          max: 200
+          unit_of_measurement: px
+    font_family:
+      example: sans-serif
+      selector:
+        select:
+          options:
+            - sans-serif
+            - sans-serif-medium
+            - sans-serif-condensed
+            - serif
+            - monospace
+            - casual
+            - custom
+    font_bold:
+      selector:
+        boolean:
+    text_color:
+      example: "#FFFFFF"
+      selector:
+        text:
+    text_opacity:
+      example: 100
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: "%"
+    bg_color:
+      example: "#000000"
+      selector:
+        text:
+    bg_opacity:
+      example: 40
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: "%"
+    text_shadow:
+      selector:
+        boolean:
+    vertical_pos_pct:
+      example: 6
+      selector:
+        number:
+          min: 0
+          max: 90
+          unit_of_measurement: "%"
+    horizontal_pos_pct:
+      example: 0
+      selector:
+        number:
+          min: -40
+          max: 40
+          unit_of_measurement: "%"
+    max_width_pct:
+      example: 85
+      selector:
+        number:
+          min: 40
+          max: 100
+          unit_of_measurement: "%"
+    preview:
+      selector:
+        boolean:
+    reset:
+      selector:
+        boolean:

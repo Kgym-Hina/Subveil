@@ -324,6 +324,9 @@ class SubtitleManager:
     async def async_set_text_size(self, px: float) -> None:
         await self._tv(self.tv.set_text_size(px))
 
+    async def async_set_style(self, style: dict[str, Any]) -> None:
+        await self._tv(self.tv.set_style(style))
+
     # ----- helpers -----
 
     async def _push_current(self) -> bool:

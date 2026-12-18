@@ -155,6 +155,68 @@
           "description": "Text height in pixels on a 1080p screen."
         }
       }
+    },
+    "set_style": {
+      "name": "Set subtitle style & position",
+      "description": "Customize subtitle placement, font, size, colors, and opacity on the TV.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entry",
+          "description": "Only needed when several TVs are configured."
+        },
+        "text_size_px": {
+          "name": "Text size",
+          "description": "Text height in pixels."
+        },
+        "font_family": {
+          "name": "Font",
+          "description": "Font family or custom uploaded font."
+        },
+        "font_bold": {
+          "name": "Bold",
+          "description": "Render subtitle text in bold."
+        },
+        "text_color": {
+          "name": "Text color",
+          "description": "Hex color such as #FFFFFF."
+        },
+        "text_opacity": {
+          "name": "Text opacity",
+          "description": "Text opacity percentage (0-100)."
+        },
+        "bg_color": {
+          "name": "Background color",
+          "description": "Hex color such as #000000."
+        },
+        "bg_opacity": {
+          "name": "Background opacity",
+          "description": "Background opacity percentage (0-100, 0 for transparent)."
+        },
+        "text_shadow": {
+          "name": "Text shadow",
+          "description": "Draw a drop shadow behind subtitle text."
+        },
+        "vertical_pos_pct": {
+          "name": "Vertical position",
+          "description": "Distance from the bottom of the screen (0-90%)."
+        },
+        "horizontal_pos_pct": {
+          "name": "Horizontal offset",
+          "description": "Horizontal offset from center (-40% to 40%)."
+        },
+        "max_width_pct": {
+          "name": "Maximum width",
+          "description": "Maximum subtitle width as percentage of screen width (40-100%)."
+        },
+        "preview": {
+          "name": "Preview",
+          "description": "Show a brief preview on TV when no subtitle is currently visible."
+        },
+        "reset": {
+          "name": "Reset defaults",
+          "description": "Reset style and position back to defaults."
+        }
+      }
     }
   }
 }

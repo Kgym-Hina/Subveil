@@ -2,11 +2,8 @@
 # Installs the APK on a TV over ADB, grants the overlay permission and starts the service.
 # Usage: ./install.sh [path/to/subveil.apk] [adb-serial]
 set -e
-APK="${1:-$(ls "$(dirname "$0")"/build/subveil-[0-9]*.apk | head -n1)}"
-case "$(basename "$APK")" in
-  subveil-standalone-*) PKG=io.github.kgymhina.subveil.standalone ;;
-  *) PKG=io.github.kgymhina.subveil ;;
-esac
+APK="${1:-$(ls -t "$(dirname "$0")"/build/subveil-[0-9]*.apk | head -n1)}"
+PKG=io.github.kgymhina.subveil
 ADB="adb${2:+ -s $2}"
 $ADB install -r "$APK"
 $ADB shell appops set $PKG SYSTEM_ALERT_WINDOW allow

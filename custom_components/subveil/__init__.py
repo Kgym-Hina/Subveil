@@ -39,6 +39,26 @@ TEXT_SIZE_SCHEMA = vol.Schema(
         vol.Required("size"): vol.All(vol.Coerce(float), vol.Range(min=12, max=200)),
     }
 )
+STYLE_SCHEMA = vol.Schema(
+    {
+        vol.Optional(ATTR_ENTRY): cv.string,
+        vol.Optional("text_size_px"): vol.All(vol.Coerce(float), vol.Range(min=12, max=200)),
+        vol.Optional("font_family"): vol.In(
+            ["sans-serif", "sans-serif-medium", "sans-serif-condensed", "serif", "monospace", "casual", "custom"]
+        ),
+        vol.Optional("font_bold"): cv.boolean,
+        vol.Optional("text_color"): cv.string,
+        vol.Optional("text_opacity"): vol.All(vol.Coerce(int), vol.Range(min=0, max=100)),
+        vol.Optional("bg_color"): cv.string,
+        vol.Optional("bg_opacity"): vol.All(vol.Coerce(int), vol.Range(min=0, max=100)),
+        vol.Optional("text_shadow"): cv.boolean,
+        vol.Optional("vertical_pos_pct"): vol.All(vol.Coerce(float), vol.Range(min=0, max=90)),
+        vol.Optional("horizontal_pos_pct"): vol.All(vol.Coerce(float), vol.Range(min=-40, max=40)),
+        vol.Optional("max_width_pct"): vol.All(vol.Coerce(int), vol.Range(min=40, max=100)),
+        vol.Optional("preview"): cv.boolean,
+        vol.Optional("reset"): cv.boolean,
+    }
+)
 
 type SubveilConfigEntry = ConfigEntry[SubtitleManager]
 
@@ -84,11 +104,16 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async def text_size(call: ServiceCall) -> None:
         await _manager(hass, call).async_set_text_size(call.data["size"])
 
+    async def set_style(call: ServiceCall) -> None:
+        payload = {k: v for k, v in call.data.items() if k != ATTR_ENTRY}
+        await _manager(hass, call).async_set_style(payload)
+
     async_setup_intents(hass)
     hass.async_create_task(async_install_sentences(hass))
     hass.services.async_register(DOMAIN, "upload_subtitle", upload, schema=UPLOAD_SCHEMA)
     hass.services.async_register(DOMAIN, "search", search, schema=SEARCH_SCHEMA)
     hass.services.async_register(DOMAIN, "set_text_size", text_size, schema=TEXT_SIZE_SCHEMA)
+    hass.services.async_register(DOMAIN, "set_style", set_style, schema=STYLE_SCHEMA)
     return True
 
 

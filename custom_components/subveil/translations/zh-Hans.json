@@ -155,6 +155,68 @@
           "description": "1080p 屏幕上的文字高度（像素）。"
         }
       }
+    },
+    "set_style": {
+      "name": "设置字幕样式与位置",
+      "description": "自定义电视上字幕的位置、字体、字号、颜色与透明度。",
+      "fields": {
+        "config_entry_id": {
+          "name": "条目",
+          "description": "配置了多台电视时才需要。"
+        },
+        "text_size_px": {
+          "name": "字号",
+          "description": "文字高度（像素）。"
+        },
+        "font_family": {
+          "name": "字体",
+          "description": "系统字体或已上传的自定义字体。"
+        },
+        "font_bold": {
+          "name": "加粗",
+          "description": "是否加粗显示字幕。"
+        },
+        "text_color": {
+          "name": "文字颜色",
+          "description": "十六进制颜色，例如 #FFFFFF。"
+        },
+        "text_opacity": {
+          "name": "文字不透明度",
+          "description": "文字不透明度百分比（0-100）。"
+        },
+        "bg_color": {
+          "name": "背景颜色",
+          "description": "十六进制颜色，例如 #000000。"
+        },
+        "bg_opacity": {
+          "name": "背景不透明度",
+          "description": "背景不透明度百分比（0-100，0 为全透明）。"
+        },
+        "text_shadow": {
+          "name": "文字阴影",
+          "description": "是否在字幕文字后绘制阴影。"
+        },
+        "vertical_pos_pct": {
+          "name": "垂直位置",
+          "description": "距离屏幕底部的高度百分比（0-90%）。"
+        },
+        "horizontal_pos_pct": {
+          "name": "水平偏移",
+          "description": "相对屏幕中心的水平偏移（-40% 到 40%）。"
+        },
+        "max_width_pct": {
+          "name": "最大宽度",
+          "description": "字幕最大宽度占屏幕宽度的百分比（40-100%）。"
+        },
+        "preview": {
+          "name": "预览",
+          "description": "当前无字幕显示时在电视上短暂显示预览文字。"
+        },
+        "reset": {
+          "name": "恢复默认",
+          "description": "将样式和位置恢复为默认值。"
+        }
+      }
     }
   }
 }

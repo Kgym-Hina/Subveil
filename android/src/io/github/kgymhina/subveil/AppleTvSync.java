@@ -94,6 +94,7 @@ final class AppleTvSync {
         boolean stopped = state.equals("idle") || state.equals("stopped");
         if (follow && s.optString("status").equals("connected")) {
             engine.setIdle(stopped);
+            if (!stopped && !wasActive) engine.setVisible(true);
             if (wasActive == stopped) subtitles.notice(!stopped);
             wasActive = !stopped;
         }

@@ -2,6 +2,7 @@ package io.github.kgymhina.subveil;
 
 import android.os.SystemClock;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -113,6 +114,28 @@ final class SubtitleEngine {
         o.put("visible", visible);
         o.put("enabled", enabled);
         o.put("text", currentText());
+        return o;
+    }
+
+    /** Compact cue timing and short text preview for client-side audio synchronization. */
+    synchronized JSONObject cuesJson() throws JSONException {
+        JSONArray arr = new JSONArray();
+        for (Cue c : cues) {
+            String snippet = c.text.replace('\n', ' ').trim();
+            if (snippet.length() > 80) snippet = snippet.substring(0, 80) + "…";
+            JSONArray item = new JSONArray();
+            item.put(c.startMs);
+            item.put(c.endMs);
+            item.put(snippet);
+            arr.put(item);
+        }
+        JSONObject o = new JSONObject();
+        o.put("ok", true);
+        o.put("name", name);
+        o.put("position_ms", positionMs());
+        o.put("offset_ms", offsetMs);
+        o.put("playing", playing);
+        o.put("cues", arr);
         return o;
     }
 }

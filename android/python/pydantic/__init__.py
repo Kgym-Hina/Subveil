@@ -1,7 +1,7 @@
 """Minimal stand-in for the parts of pydantic v2 that pyatv uses.
 
 pydantic v2 depends on pydantic-core, a Rust extension that is not available for
-Android, so the standalone app ships this pure-Python subset instead.
+Android, so the TV app ships this pure-Python subset instead.
 """
 
 import copy

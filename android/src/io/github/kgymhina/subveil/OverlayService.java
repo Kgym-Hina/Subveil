@@ -7,8 +7,8 @@ import android.app.Service;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
-import android.graphics.Color;
 import android.graphics.PixelFormat;
+import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -16,7 +16,6 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
@@ -26,33 +25,43 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import javax.net.ssl.SSLServerSocketFactory;
+
 public class OverlayService extends Service {
     static final String TAG = "Subveil";
     static final int PORT = 8765;
+    static final int HTTPS_PORT = 8766;
     static final String ACTION_DETACH = "io.github.kgymhina.subveil.DETACH";
     static final String ACTION_ATTACH = "io.github.kgymhina.subveil.ATTACH";
     static final String COMMAND_PREFIX = "io.github.kgymhina.subveil.action.";
     private static final String CHANNEL = "overlay";
     private static final long ATTACH_DELAY_MS = 3000;
-    private WindowManager.LayoutParams layoutParams;
-    private final Runnable attach = this::attachOverlay;
-    private static final float DEFAULT_TEXT_PX = 40f;
+    private static final long HA_ACTIVE_WINDOW_MS = 30000;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final SubtitleEngine engine = new SubtitleEngine();
+    private final Runnable attach = this::attachOverlay;
     private WindowManager wm;
+    private WindowManager.LayoutParams layoutParams;
     private TextView view;
     private HttpServer server;
+    private volatile HttpServer httpsServer;
+    private volatile boolean httpsReady;
+    private volatile String httpsError = "";
     private AppleTvSync appleTv;
     private SharedPreferences prefs;
+    private SubtitleStyle style;
     private String lastText = null;
     private volatile String notice = "";
     private volatile long noticeUntil = 0;
+    private volatile long lastHaSyncMs = 0;
 
     private final Runnable tick = new Runnable() {
         @Override
@@ -71,6 +80,7 @@ public class OverlayService extends Service {
     public void onCreate() {
         super.onCreate();
         prefs = getSharedPreferences("settings", MODE_PRIVATE);
+        style = SubtitleStyle.load(prefs);
         engine.setEnabled(prefs.getBoolean("enabled", true));
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel(CHANNEL, getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW));
@@ -87,6 +97,7 @@ public class OverlayService extends Service {
         addOverlay();
         server = new HttpServer(PORT, this::handle);
         server.start();
+        startHttpsAsync();
         main.post(tick);
 
         appleTv = new AppleTvSync(this, prefs, engine, new AppleTvSync.Subtitles() {
@@ -114,19 +125,29 @@ public class OverlayService extends Service {
         appleTv.start();
     }
 
+    private void startHttpsAsync() {
+        new Thread(() -> {
+            try {
+                SSLServerSocketFactory ssf = TlsHelper.createServerSocketFactory(this);
+                HttpServer s = new HttpServer(HTTPS_PORT, this::handle, ssf);
+                s.start();
+                httpsServer = s;
+                httpsReady = true;
+                httpsError = "";
+            } catch (Exception e) {
+                httpsError = String.valueOf(e.getMessage());
+                Log.w(TAG, "HTTPS server could not start", e);
+            }
+        }, "https-init").start();
+    }
+
     private void addOverlay() {
         if (!Settings.canDrawOverlays(this)) {
             Log.e(TAG, "SYSTEM_ALERT_WINDOW not granted; overlay disabled");
             return;
         }
+        wm = getSystemService(WindowManager.class);
         view = new TextView(this);
-        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, prefs.getFloat("text_px", DEFAULT_TEXT_PX));
-        view.setTextColor(Color.WHITE);
-        view.setShadowLayer(6f, 0f, 0f, Color.BLACK);
-        view.setBackgroundColor(0x66000000);
-        view.setPadding(28, 8, 28, 8);
-        view.setGravity(Gravity.CENTER);
-        view.setMaxWidth(1600);
         view.setVisibility(View.INVISIBLE);
 
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
@@ -138,11 +159,29 @@ public class OverlayService extends Service {
                         | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT);
         lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-        lp.y = 60;
-
-        wm = getSystemService(WindowManager.class);
         layoutParams = lp;
+
+        style.apply(this, wm, view, layoutParams);
         attachOverlay();
+    }
+
+    private void applyStyleOnMain() {
+        SubtitleStyle snapshot;
+        synchronized (this) {
+            snapshot = SubtitleStyle.load(prefs);
+            style = snapshot;
+        }
+        main.post(() -> {
+            if (view == null || layoutParams == null || wm == null) return;
+            snapshot.apply(this, wm, view, layoutParams);
+            if (view.isAttachedToWindow()) {
+                try {
+                    wm.updateViewLayout(view, layoutParams);
+                } catch (Exception e) {
+                    Log.w(TAG, "updateViewLayout failed", e);
+                }
+            }
+        });
     }
 
     private void attachOverlay() {
@@ -173,13 +212,96 @@ public class OverlayService extends Service {
                 return new HttpServer.Response(200, "text/html; charset=utf-8", readAsset("index.html"));
             case "GET /status": {
                 JSONObject o = engine.status();
+                SubtitleStyle s;
+                synchronized (this) {
+                    s = style;
+                }
                 o.put("ok", true);
-                o.put("version", 1);
+                o.put("version", 2);
                 o.put("app_version", BuildInfo.VERSION);
-                o.put("standalone", BuildInfo.STANDALONE);
+                o.put("standalone", true);
                 o.put("overlay", view != null);
-                o.put("text_size_px", prefs.getFloat("text_px", DEFAULT_TEXT_PX));
+                o.put("text_size_px", s.textSizePx);
+                o.put("style", s.toJson());
+                o.put("https_port", HTTPS_PORT);
+                o.put("https_ready", httpsReady);
+                if (!httpsError.isEmpty()) o.put("https_error", httpsError);
+                long haAge = lastHaSyncMs > 0 ? SystemClock.elapsedRealtime() - lastHaSyncMs : -1;
+                o.put("ha_active", haAge >= 0 && haAge < HA_ACTIVE_WINDOW_MS);
                 return HttpServer.Response.json(200, o);
+            }
+            case "GET /cues":
+                return HttpServer.Response.json(200, engine.cuesJson());
+            case "GET /style": {
+                SubtitleStyle s;
+                synchronized (this) {
+                    s = style;
+                }
+                return HttpServer.Response.json(200, ok().put("style", s.toJson()));
+            }
+            case "POST /style": {
+                JSONObject o = r.json();
+                SubtitleStyle updated;
+                synchronized (this) {
+                    if (o.optBoolean("reset", false)) {
+                        style = SubtitleStyle.defaults(prefs);
+                    }
+                    style.updateFrom(o);
+                    style.save(prefs);
+                    updated = style;
+                }
+                applyStyleOnMain();
+                if (o.optBoolean("preview", false) && engine.currentText().isEmpty()) {
+                    showNotice(getString(R.string.overlay_test), 4000);
+                }
+                return HttpServer.Response.json(200, ok().put("style", updated.toJson()));
+            }
+            case "POST /font": {
+                if (r.body.length == 0) return HttpServer.Response.error(400, "empty font file");
+                String rawName = r.query.containsKey("name") ? r.query.get("name") : "custom.ttf";
+                String safeName = rawName.replaceAll("[/\\\\]", "").trim();
+                if (safeName.isEmpty()) safeName = "custom.ttf";
+                File tmp = new File(getFilesDir(), "custom_font_tmp.ttf");
+                try (FileOutputStream out = new FileOutputStream(tmp)) {
+                    out.write(r.body);
+                }
+                try {
+                    Typeface tf = Typeface.createFromFile(tmp);
+                    if (tf == null) throw new IllegalArgumentException("invalid font");
+                } catch (Exception e) {
+                    tmp.delete();
+                    return HttpServer.Response.error(400, "invalid font file");
+                }
+                File dest = new File(getFilesDir(), SubtitleStyle.CUSTOM_FONT_FILE);
+                if (dest.exists()) dest.delete();
+                if (!tmp.renameTo(dest)) {
+                    tmp.delete();
+                    return HttpServer.Response.error(500, "could not save font");
+                }
+                SubtitleStyle updated;
+                synchronized (this) {
+                    style.customFontName = safeName;
+                    style.fontFamily = "custom";
+                    prefs.edit().putString("custom_font_name", safeName).apply();
+                    style.save(prefs);
+                    updated = style;
+                }
+                applyStyleOnMain();
+                showNotice(getString(R.string.overlay_test), 4000);
+                return HttpServer.Response.json(200, ok().put("style", updated.toJson()));
+            }
+            case "POST /font/clear": {
+                new File(getFilesDir(), SubtitleStyle.CUSTOM_FONT_FILE).delete();
+                SubtitleStyle updated;
+                synchronized (this) {
+                    style.customFontName = "";
+                    if ("custom".equals(style.fontFamily)) style.fontFamily = SubtitleStyle.DEFAULT_FONT;
+                    prefs.edit().remove("custom_font_name").apply();
+                    style.save(prefs);
+                    updated = style;
+                }
+                applyStyleOnMain();
+                return HttpServer.Response.json(200, ok().put("style", updated.toJson()));
             }
             case "POST /subtitle": {
                 String name = r.query.containsKey("name") ? r.query.get("name") : "subtitle";
@@ -222,12 +344,33 @@ public class OverlayService extends Service {
             case "POST /clock": {
                 JSONObject o = r.json();
                 switch (o.getString("action")) {
-                    case "play": engine.setPlaying(true); break;
-                    case "pause": engine.setPlaying(false); break;
-                    case "toggle": engine.setPlaying(!engine.isPlaying()); break;
-                    case "seek": engine.seekBy(o.getLong("delta_ms")); break;
-                    case "set": engine.seekTo(o.getLong("position_ms")); break;
-                    default: return HttpServer.Response.error(400, "unknown action");
+                    case "play":
+                        engine.setIdle(false);
+                        engine.setVisible(true);
+                        engine.setPlaying(true);
+                        break;
+                    case "pause":
+                        engine.setPlaying(false);
+                        break;
+                    case "toggle":
+                        if (!engine.isPlaying()) {
+                            engine.setIdle(false);
+                            engine.setVisible(true);
+                        }
+                        engine.setPlaying(!engine.isPlaying());
+                        break;
+                    case "seek":
+                        engine.setIdle(false);
+                        engine.seekBy(o.getLong("delta_ms"));
+                        break;
+                    case "set":
+                        engine.setIdle(false);
+                        engine.setVisible(true);
+                        engine.seekTo(o.getLong("position_ms"));
+                        if (o.has("playing")) engine.setPlaying(o.getBoolean("playing"));
+                        break;
+                    default:
+                        return HttpServer.Response.error(400, "unknown action");
                 }
                 return HttpServer.Response.json(200, ok());
             }
@@ -260,6 +403,8 @@ public class OverlayService extends Service {
                 return HttpServer.Response.json(200, ok());
             case "POST /sync": {
                 JSONObject o = r.json();
+                lastHaSyncMs = SystemClock.elapsedRealtime();
+                engine.setIdle(false);
                 engine.sync(o.getLong("position_ms"), o.optBoolean("playing", true));
                 if (o.has("visible")) engine.setVisible(o.getBoolean("visible"));
                 if (o.has("offset_ms")) engine.setOffset(o.getLong("offset_ms"));
@@ -282,14 +427,6 @@ public class OverlayService extends Service {
             case "POST /visible":
                 engine.setVisible(r.json().getBoolean("visible"));
                 return HttpServer.Response.json(200, ok());
-            case "POST /style": {
-                float px = (float) r.json().getDouble("text_size_px");
-                prefs.edit().putFloat("text_px", px).apply();
-                main.post(() -> {
-                    if (view != null) view.setTextSize(TypedValue.COMPLEX_UNIT_PX, px);
-                });
-                return HttpServer.Response.json(200, ok());
-            }
             default:
                 return HttpServer.Response.error(404, "not found: " + route);
         }
@@ -298,11 +435,11 @@ public class OverlayService extends Service {
     /**
      * Loads cues and restores the offset saved for this file. A file seen for the first time
      * starts from the offset last used for the same Apple TV title, since releases of one
-     * title are often close. The Home Assistant edition sends its own offset instead.
+     * title are often close. When Home Assistant drives playback, it sends POST /offset right
+     * after uploading a subtitle, overriding this default cleanly.
      */
     private void loadSubtitle(String name, List<Cue> cues) {
         engine.load(name, cues);
-        if (!BuildInfo.STANDALONE) return;
         String title = appleTv == null ? "" : appleTv.titleKey();
         long offset = 0;
         if (prefs.contains("offset_file:" + name)) {
@@ -337,7 +474,7 @@ public class OverlayService extends Service {
             case "OFFSET_SHIFT": setOffset(engine.offsetMs() + Math.round(secondsExtra(intent) * 1000)); break;
             case "OFFSET_SET": setOffset(Math.round(secondsExtra(intent) * 1000)); break;
             case "SUBTITLES_MATCH":
-                if (appleTv != null && BuildInfo.STANDALONE) appleTv.reload();
+                if (appleTv != null) appleTv.reload();
                 break;
             default:
                 Log.w(TAG, "Unknown command " + command);
@@ -353,7 +490,6 @@ public class OverlayService extends Service {
     }
 
     private void saveOffset(long ms) {
-        if (!BuildInfo.STANDALONE) return;
         SharedPreferences.Editor e = prefs.edit();
         String name = engine.name();
         if (!name.isEmpty()) e.putLong("offset_file:" + name, ms);
@@ -430,6 +566,7 @@ public class OverlayService extends Service {
     public void onDestroy() {
         main.removeCallbacks(tick);
         if (appleTv != null) appleTv.stop();
+        if (httpsServer != null) httpsServer.shutdown();
         if (server != null) server.shutdown();
         if (view != null && view.isAttachedToWindow()) wm.removeView(view);
         super.onDestroy();

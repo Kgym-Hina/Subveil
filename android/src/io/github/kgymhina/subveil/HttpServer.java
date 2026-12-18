@@ -18,6 +18,8 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
+import javax.net.ServerSocketFactory;
+
 /** Minimal blocking HTTP/1.1 server; one thread per connection, Connection: close. */
 final class HttpServer extends Thread {
     private static final String TAG = "Subveil";
@@ -67,28 +69,36 @@ final class HttpServer extends Thread {
 
     private final int port;
     private final Handler handler;
+    private final ServerSocketFactory socketFactory;
+    private final boolean tls;
     private volatile boolean running = true;
     private ServerSocket socket;
 
     HttpServer(int port, Handler handler) {
-        super("http-server");
+        this(port, handler, null);
+    }
+
+    HttpServer(int port, Handler handler, ServerSocketFactory socketFactory) {
+        super(socketFactory != null ? "https-server" : "http-server");
         this.port = port;
         this.handler = handler;
+        this.socketFactory = socketFactory;
+        this.tls = socketFactory != null;
     }
 
     @Override
     public void run() {
         try {
-            socket = new ServerSocket();
+            socket = socketFactory != null ? socketFactory.createServerSocket() : new ServerSocket();
             socket.setReuseAddress(true);
             socket.bind(new InetSocketAddress(port));
-            Log.i(TAG, "listening on " + port);
+            Log.i(TAG, (tls ? "HTTPS" : "HTTP") + " listening on " + port);
             while (running) {
                 Socket s = socket.accept();
-                new Thread(() -> serve(s), "http-conn").start();
+                new Thread(() -> serve(s), tls ? "https-conn" : "http-conn").start();
             }
         } catch (IOException e) {
-            if (running) Log.e(TAG, "server stopped", e);
+            if (running) Log.e(TAG, (tls ? "HTTPS" : "HTTP") + " server stopped", e);
         }
     }
 
